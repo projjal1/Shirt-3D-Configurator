@@ -24,6 +24,10 @@
 	const textureLoader = new THREE.TextureLoader();
 	const textureCache = new Map<string, THREE.Texture>();
 
+	// UV islands are now texel-density-matched across meshes (Average Islands
+	// Scale in Blender), so a single repeat count tiles consistently everywhere.
+	const REPEAT_COUNT = 12;
+
 	function textureFor(file: string) {
 		let texture = textureCache.get(file);
 		if (!texture) {
@@ -31,7 +35,7 @@
 			texture.colorSpace = THREE.SRGBColorSpace;
 			texture.wrapS = THREE.RepeatWrapping;
 			texture.wrapT = THREE.RepeatWrapping;
-			texture.repeat.set(4, 4);
+			texture.repeat.set(REPEAT_COUNT, REPEAT_COUNT);
 			textureCache.set(file, texture);
 		}
 		return texture;
