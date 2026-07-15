@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root {
+	--color-brand: #005dac;
+	--color-brand-light: #dbe9ff;
+	--color-ink: #0d1c2d;
+	--color-body: #414752;
+	--color-border: #c1c6d4;
+	--color-bg: #f2f4f7;
+	--color-bg-soft: #f8f9ff;
+	--color-white: #ffffff;
+
+	--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+	--font-display: 'Helvetica Neue', var(--font-sans);
+	--font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	height: 100%;
+}
+
+body {
+	font-family: var(--font-sans);
+	color: var(--color-ink);
+	background: linear-gradient(90deg, var(--color-bg-soft) 0%, var(--color-bg-soft) 100%);
+}
+
+button {
+	font-family: inherit;
+	cursor: pointer;
+}
+
+img {
+	display: block;
+	max-width: 100%;
+}
