@@ -1,0 +1,72 @@
+[
+	{
+		"id": "amber-pinstripe",
+		"name": "Amber Pinstripe",
+		"file": "amber-pinstripe.jpg",
+		"description": "Fine yellow pinstripe on a crisp white ground.",
+		"tags": ["140G/SQM", "EASY IRON"]
+	},
+	{
+		"id": "sage-pinstripe",
+		"name": "Sage Pinstripe",
+		"file": "sage-pinstripe.jpg",
+		"description": "Fine sage-green pinstripe on a crisp white ground.",
+		"tags": ["140G/SQM", "EASY IRON"]
+	},
+	{
+		"id": "kelly-candy-stripe",
+		"name": "Kelly Candy Stripe",
+		"file": "kelly-candy-stripe.jpg",
+		"description": "Bold green and navy candy stripe on white.",
+		"tags": ["160G/SQM", "CASUAL"]
+	},
+	{
+		"id": "bengal-blue-stripe",
+		"name": "Bengal Blue Stripe",
+		"file": "bengal-blue-stripe.jpg",
+		"description": "Classic navy and sky-blue bengal stripe.",
+		"tags": ["150G/SQM", "EASY IRON"]
+	},
+	{
+		"id": "regimental-stripe",
+		"name": "Regimental Stripe",
+		"file": "regimental-stripe.jpg",
+		"description": "Navy and red regimental stripe with a tailored finish.",
+		"tags": ["150G/SQM", "EASY IRON"]
+	},
+	{
+		"id": "orchid-gingham",
+		"name": "Orchid Gingham",
+		"file": "orchid-gingham.jpg",
+		"description": "Soft pink and purple gingham check.",
+		"tags": ["130G/SQM", "CASUAL"]
+	},
+	{
+		"id": "harbor-tartan",
+		"name": "Harbor Tartan",
+		"file": "harbor-tartan.jpg",
+		"description": "Yellow and blue tartan plaid with a woven texture.",
+		"tags": ["170G/SQM", "HEAVYWEIGHT"]
+	},
+	{
+		"id": "forest-gingham",
+		"name": "Forest Gingham",
+		"file": "forest-gingham.jpg",
+		"description": "Green and navy gingham check.",
+		"tags": ["130G/SQM", "CASUAL"]
+	},
+	{
+		"id": "buffalo-check",
+		"name": "Buffalo Check",
+		"file": "buffalo-check.jpg",
+		"description": "Classic red and white buffalo check.",
+		"tags": ["160G/SQM", "CASUAL"]
+	},
+	{
+		"id": "navy-awning-stripe",
+		"name": "Navy Awning Stripe",
+		"file": "navy-awning-stripe.jpg",
+		"description": "Bold navy and white awning stripe.",
+		"tags": ["170G/SQM", "HEAVYWEIGHT"]
+	}
+]

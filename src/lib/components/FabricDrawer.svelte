@@ -1,22 +1,19 @@
 <script lang="ts">
-	interface Swatch {
-		id: string;
-		label: string;
-		style: string;
+	import fabrics from '$lib/data/fabrics.json';
+
+	const images = import.meta.glob('$lib/assets/images/fabrics/*.jpg', {
+		eager: true,
+		query: '?url',
+		import: 'default'
+	}) as Record<string, string>;
+
+	function imageFor(file: string) {
+		const entry = Object.entries(images).find(([path]) => path.endsWith('/' + file));
+		return entry?.[1] ?? '';
 	}
 
-	const swatches: Swatch[] = [
-		{ id: 'oxford', label: 'Oxford', style: 'background: #ffffff;' },
-		{ id: 'fine-stripe', label: 'Fine Stripe', style: 'background: repeating-linear-gradient(90deg, #cbd5e1 0 1px, #ffffff 1px 8px);' },
-		{ id: 'gingham', label: 'Gingham', style: 'background: #ffffff;' },
-		{ id: 'micro-print', label: 'Micro-print', style: 'background: radial-gradient(circle, #94a3b8 1px, #ffffff 1px) 0 0/8px 8px;' },
-		{ id: 'denim-indigo', label: 'Denim\nIndigo', style: 'background: #1e293b;' },
-		{ id: 'seersucker', label: 'Seersucker', style: 'background: #f1f5f9; box-shadow: inset 0 2px 4px 1px rgba(0,0,0,0.05);' },
-		{ id: 'flannel-grey', label: 'Flannel\nGrey', style: 'background: #cbd5e1;' },
-		{ id: 'pique', label: 'Pique', style: 'background: repeating-linear-gradient(90deg, #94a3b8 0 1px, #e2e8f0 1px 10px);' }
-	];
-
-	let selected = $state('oxford');
+	let selected = $state(fabrics[0].id);
+	const active = $derived(fabrics.find((f) => f.id === selected) ?? fabrics[0]);
 </script>
 
 <section class="drawer">
@@ -38,32 +35,26 @@
 			</div>
 
 			<div class="swatch-grid">
-				{#each swatches as swatch (swatch.id)}
+				{#each fabrics as fabric (fabric.id)}
 					<button
 						class="swatch-btn"
-						class:selected={selected === swatch.id}
-						onclick={() => (selected = swatch.id)}
+						class:selected={selected === fabric.id}
+						onclick={() => (selected = fabric.id)}
 					>
-						<span class="swatch" style={swatch.style}></span>
-						<span class="swatch-label">
-							{#each swatch.label.split('\n') as line}
-								{line}<br />
-							{/each}
-						</span>
+						<span class="swatch" style="background-image: url({imageFor(fabric.file)});"></span>
+						<span class="swatch-label">{fabric.name}</span>
 					</button>
 				{/each}
 			</div>
 		</div>
 
 		<div class="info-card">
-			<h3 class="info-title">Technical Oxford 1.0</h3>
-			<p class="info-desc">
-				Our most popular business fabric. High density 120/2 ply cotton with a subtle natural
-				sheen and moisture-wicking properties.
-			</p>
+			<h3 class="info-title">{active.name}</h3>
+			<p class="info-desc">{active.description}</p>
 			<div class="tags">
-				<span class="tag">140G/SQM</span>
-				<span class="tag">EASY IRON</span>
+				{#each active.tags as tag (tag)}
+					<span class="tag">{tag}</span>
+				{/each}
 			</div>
 		</div>
 	</div>
@@ -159,6 +150,8 @@
 		border-radius: 9999px;
 		border: 1px solid var(--color-border);
 		display: block;
+		background-size: cover;
+		background-position: center;
 	}
 
 	.swatch-btn.selected .swatch {
