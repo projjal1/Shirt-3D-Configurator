@@ -3,6 +3,16 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	optimizeDeps: {
+		// @threlte/core's Canvas.svelte ships scoped <style> that sizes the
+		// canvas to fill its container; esbuild's dependency pre-bundling
+		// strips it, so keep this package out of the optimizer and let the
+		// Svelte plugin compile it normally. (@threlte/extras is left in the
+		// default pre-bundle — excluding it too drags in its unused
+		// PerfMonitor -> three-perf -> tweakpane chain, which esbuild's CJS
+		// interop can't resolve when served un-bundled.)
+		exclude: ['@threlte/core']
+	},
 	plugins: [
 		sveltekit({
 			compilerOptions: {

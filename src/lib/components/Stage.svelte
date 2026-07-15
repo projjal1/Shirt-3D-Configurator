@@ -1,26 +1,11 @@
 <script lang="ts">
-	import shirtImage from '$lib/assets/images/shirt-phoenix-white.jpg';
-
-	let hotspotActive = $state(false);
+	import ProductViewer from './ProductViewer.svelte';
 </script>
 
 <section class="stage">
 	<div class="image-wrap">
 		<div class="product-shot">
-			<img src={shirtImage} alt="Phoenix White tailored shirt" />
-
-			<button
-				class="hotspot"
-				style="left: 50%; top: 18%;"
-				onmouseenter={() => (hotspotActive = true)}
-				onmouseleave={() => (hotspotActive = false)}
-				aria-label="Spread Collar detail"
-			>
-				<span class="hotspot-dot"></span>
-				{#if hotspotActive}
-					<span class="tooltip">Spread Collar: Active</span>
-				{/if}
-			</button>
+			<ProductViewer />
 		</div>
 	</div>
 
@@ -80,63 +65,9 @@
 
 	.product-shot {
 		position: relative;
-		width: 512px;
-		max-width: 100%;
-		filter: drop-shadow(0 35px 35px rgba(0, 0, 0, 0.15));
-	}
-
-	.product-shot img {
-		width: 100%;
-		height: auto;
-		border-radius: 4px;
-	}
-
-	.hotspot {
-		position: absolute;
-		background: none;
-		border: none;
-		padding: 0;
-		width: 16px;
-		height: 16px;
-		transform: translate(-50%, -50%);
-	}
-
-	.hotspot-dot {
-		display: block;
-		width: 16px;
-		height: 16px;
-		border-radius: 9999px;
-		background: var(--color-brand);
-		border: 2px solid white;
-		box-shadow:
-			0 10px 15px -3px rgba(0, 0, 0, 0.1),
-			0 4px 6px -4px rgba(0, 0, 0, 0.1);
-	}
-
-	.tooltip {
-		position: absolute;
-		bottom: calc(100% + 12px);
-		left: 50%;
-		transform: translateX(-50%);
-		background: #0d1c2d;
-		backdrop-filter: blur(6px);
-		color: white;
-		font-size: 11px;
-		white-space: nowrap;
-		padding: 8px 16px;
-		border-radius: 8px;
-		box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-	}
-
-	.tooltip::after {
-		content: '';
-		position: absolute;
-		bottom: -4px;
-		left: 50%;
-		transform: translateX(-50%) rotate(45deg);
-		width: 8px;
-		height: 8px;
-		background: #0d1c2d;
+		display: flex;
+		flex: 1;
+		align-self: stretch;
 	}
 
 	.controls {

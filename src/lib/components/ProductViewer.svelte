@@ -1,0 +1,57 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { Canvas, T } from '@threlte/core';
+	import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+	import * as THREE from 'three';
+	import CameraControls from './CameraControls.svelte';
+	import modelUrl from '$lib/assets/models/regular_straight.glb?url';
+
+	// Source .glb files can come out of Blender at arbitrary scale/origin.
+	// Rather than depend on manual export settings, normalize whatever we're
+	// given: center the model at the origin and scale it to a fixed target
+	// size, then frame the camera so the model fills a fixed share of the
+	// canvas height.
+	const TARGET_SIZE = 1.4;
+	const FOV = 35;
+	const HEIGHT_FILL_RATIO = 0.8;
+
+	let camDistance = $state(2.4);
+	let scene = $state<THREE.Object3D | undefined>(undefined);
+
+	onMount(() => {
+		const loader = new GLTFLoader();
+		loader.load(modelUrl, (gltf) => {
+			const box = new THREE.Box3().setFromObject(gltf.scene);
+			const size = new THREE.Vector3();
+			const center = new THREE.Vector3();
+			box.getSize(size);
+			box.getCenter(center);
+
+			const maxDim = Math.max(size.x, size.y, size.z) || 1;
+			const scale = TARGET_SIZE / maxDim;
+
+			gltf.scene.scale.setScalar(scale);
+			gltf.scene.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+
+			const scaledHeight = size.y * scale;
+			const fovRad = (FOV * Math.PI) / 180;
+			camDistance = scaledHeight / (2 * HEIGHT_FILL_RATIO * Math.tan(fovRad / 2));
+
+			scene = gltf.scene;
+		});
+	});
+</script>
+
+<Canvas>
+	<T.PerspectiveCamera makeDefault position={[0, camDistance * 0.08, camDistance]} fov={FOV}>
+		<CameraControls minDistance={camDistance * 0.5} maxDistance={camDistance * 2} />
+	</T.PerspectiveCamera>
+
+	<T.AmbientLight intensity={0.8} />
+	<T.DirectionalLight position={[3, 5, 4]} intensity={1.4} castShadow />
+	<T.DirectionalLight position={[-3, 2, -4]} intensity={0.4} />
+
+	{#if scene}
+		<T is={scene} />
+	{/if}
+</Canvas>
