@@ -5,11 +5,6 @@
 </script>
 
 <section class="stage">
-	<div class="title-block">
-		<span class="eyebrow">TAILORED SERIES</span>
-		<h1 class="product-title">Phoenix White <span class="dim">Config.24</span></h1>
-	</div>
-
 	<div class="image-wrap">
 		<div class="product-shot">
 			<img src={shirtImage} alt="Phoenix White tailored shirt" />
@@ -72,38 +67,6 @@
 			radial-gradient(circle at center, rgba(0, 93, 172, 0.1) 0%, rgba(0, 93, 172, 0) 3%) 0 0 / 40px
 				40px;
 		z-index: 1;
-	}
-
-	.title-block {
-		position: absolute;
-		top: 48px;
-		left: 48px;
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-	}
-
-	.eyebrow {
-		font-family: var(--font-mono);
-		font-size: 16px;
-		letter-spacing: 3.2px;
-		text-transform: uppercase;
-		color: var(--color-body);
-		opacity: 0.7;
-	}
-
-	.product-title {
-		margin: 0;
-		font-family: var(--font-display);
-		font-weight: 700;
-		font-size: 40px;
-		letter-spacing: -1px;
-		color: var(--color-ink);
-	}
-
-	.dim {
-		font-weight: 400;
-		color: rgba(0, 93, 172, 0.4);
 	}
 
 	.image-wrap {
