@@ -1,19 +1,9 @@
 <script lang="ts">
 	import fabrics from '$lib/data/fabrics.json';
+	import { fabricImageUrl } from '$lib/data/fabricImages';
+	import { fabricSelection } from '$lib/stores/fabricSelection.svelte';
 
-	const images = import.meta.glob('$lib/assets/images/fabrics/*.jpg', {
-		eager: true,
-		query: '?url',
-		import: 'default'
-	}) as Record<string, string>;
-
-	function imageFor(file: string) {
-		const entry = Object.entries(images).find(([path]) => path.endsWith('/' + file));
-		return entry?.[1] ?? '';
-	}
-
-	let selected = $state(fabrics[0].id);
-	const active = $derived(fabrics.find((f) => f.id === selected) ?? fabrics[0]);
+	const active = $derived(fabrics.find((f) => f.id === fabricSelection.id) ?? fabrics[0]);
 </script>
 
 <section class="drawer">
@@ -38,10 +28,10 @@
 				{#each fabrics as fabric (fabric.id)}
 					<button
 						class="swatch-btn"
-						class:selected={selected === fabric.id}
-						onclick={() => (selected = fabric.id)}
+						class:selected={fabricSelection.id === fabric.id}
+						onclick={() => (fabricSelection.id = fabric.id)}
 					>
-						<span class="swatch" style="background-image: url({imageFor(fabric.file)});"></span>
+						<span class="swatch" style="background-image: url({fabricImageUrl(fabric.file)});"></span>
 						<span class="swatch-label">{fabric.name}</span>
 					</button>
 				{/each}

@@ -5,6 +5,9 @@
 	import * as THREE from 'three';
 	import CameraControls from './CameraControls.svelte';
 	import modelUrl from '$lib/assets/models/regular_straight.glb?url';
+	import fabrics from '$lib/data/fabrics.json';
+	import { fabricImageUrl } from '$lib/data/fabricImages';
+	import { fabricSelection } from '$lib/stores/fabricSelection.svelte';
 
 	// Source .glb files can come out of Blender at arbitrary scale/origin.
 	// Rather than depend on manual export settings, normalize whatever we're
@@ -17,6 +20,42 @@
 
 	let camDistance = $state(2.4);
 	let scene = $state<THREE.Object3D | undefined>(undefined);
+
+	const textureLoader = new THREE.TextureLoader();
+	const textureCache = new Map<string, THREE.Texture>();
+
+	function textureFor(file: string) {
+		let texture = textureCache.get(file);
+		if (!texture) {
+			texture = textureLoader.load(fabricImageUrl(file));
+			texture.colorSpace = THREE.SRGBColorSpace;
+			texture.wrapS = THREE.RepeatWrapping;
+			texture.wrapT = THREE.RepeatWrapping;
+			texture.repeat.set(4, 4);
+			textureCache.set(file, texture);
+		}
+		return texture;
+	}
+
+	function applyFabric(root: THREE.Object3D, fabricId: string) {
+		const fabric = fabrics.find((f) => f.id === fabricId) ?? fabrics[0];
+		const texture = textureFor(fabric.file);
+
+		root.traverse((obj) => {
+			const mesh = obj as THREE.Mesh;
+			if (!mesh.isMesh) return;
+			const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+			for (const material of materials) {
+				const standard = material as THREE.MeshStandardMaterial;
+				standard.map = texture;
+				standard.needsUpdate = true;
+			}
+		});
+	}
+
+	$effect(() => {
+		if (scene) applyFabric(scene, fabricSelection.id);
+	});
 
 	onMount(() => {
 		const loader = new GLTFLoader();
