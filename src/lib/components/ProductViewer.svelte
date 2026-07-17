@@ -4,7 +4,7 @@
 	import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 	import * as THREE from 'three';
 	import CameraControls from './CameraControls.svelte';
-	import modelUrl from '$lib/assets/models/regular_straight.glb?url';
+	import modelUrl from '$lib/assets/models/model.glb?url';
 	import fabrics from '$lib/data/fabrics.json';
 	import { fabricImageUrl } from '$lib/data/fabricImages';
 	import meshVariantsData from '$lib/data/meshVariants.json';
@@ -62,23 +62,22 @@
 	}
 
 	// Groundwork for mesh-variant swapping (collar/fit/sleeve/details styles):
-	// each category in meshVariants.json lists its options' exact mesh names.
-	// Categories with no options yet (current model has no variant meshes)
-	// are skipped entirely, so this is a no-op until that data exists.
+	// each category in meshVariants.json lists the exact mesh names that are
+	// its selectable options; only the selected one stays visible. Categories
+	// with no options yet are skipped entirely, so this is a no-op until that
+	// data exists.
 	function applyMeshVisibility(root: THREE.Object3D) {
 		for (const category of Object.keys(meshVariants) as (keyof MeshVariants)[]) {
-			const options = meshVariants[category];
-			if (options.length === 0) continue;
+			const meshNames = meshVariants[category];
+			if (meshNames.length === 0) continue;
 
-			const selectedId = configSelections[category];
-			const selected = options.find((option) => option.id === selectedId) ?? options[0];
+			const selected = meshNames.includes(configSelections[category])
+				? configSelections[category]
+				: meshNames[0];
 
-			for (const option of options) {
-				const isSelected = option.id === selected.id;
-				for (const meshName of option.meshNames) {
-					const mesh = root.getObjectByName(meshName);
-					if (mesh) mesh.visible = isSelected;
-				}
+			for (const meshName of meshNames) {
+				const mesh = root.getObjectByName(meshName);
+				if (mesh) mesh.visible = meshName === selected;
 			}
 		}
 	}

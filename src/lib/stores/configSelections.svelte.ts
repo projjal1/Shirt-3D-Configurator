@@ -5,7 +5,7 @@ import type { MeshVariantCategory, MeshVariants } from '$lib/types/meshVariants'
 const meshVariants = meshVariantsData as MeshVariants;
 
 function defaultSelection(category: MeshVariantCategory): string {
-	return meshVariants[category][0]?.id ?? '';
+	return meshVariants[category][0] ?? '';
 }
 
 // Single reactive source of truth for every user-facing choice: fabric maps
