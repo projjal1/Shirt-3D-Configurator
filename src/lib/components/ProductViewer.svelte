@@ -13,6 +13,12 @@
 
 	const meshVariants = meshVariantsData as MeshVariants;
 
+	interface Props {
+		showBack?: boolean;
+	}
+
+	let { showBack = false }: Props = $props();
+
 	// Source .glb files can come out of Blender at arbitrary scale/origin.
 	// Rather than depend on manual export settings, normalize whatever we're
 	// given: center the model at the origin and scale it to a fixed target
@@ -112,7 +118,12 @@
 
 <Canvas>
 	<T.PerspectiveCamera makeDefault position={[0, camDistance * 0.08, camDistance]} fov={FOV}>
-		<CameraControls minDistance={camDistance * 0.5} maxDistance={camDistance * 2} />
+		<CameraControls
+			minDistance={camDistance * 0.5}
+			maxDistance={camDistance * 2}
+			spinTarget={scene}
+			targetRotationY={showBack ? Math.PI : 0}
+		/>
 	</T.PerspectiveCamera>
 
 	<T.AmbientLight intensity={0.8} />
