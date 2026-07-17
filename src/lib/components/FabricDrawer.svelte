@@ -1,9 +1,9 @@
 <script lang="ts">
 	import fabrics from '$lib/data/fabrics.json';
 	import { fabricImageUrl } from '$lib/data/fabricImages';
-	import { fabricSelection } from '$lib/stores/fabricSelection.svelte';
+	import { configSelections } from '$lib/stores/configSelections.svelte';
 
-	const active = $derived(fabrics.find((f) => f.id === fabricSelection.id) ?? fabrics[0]);
+	const active = $derived(fabrics.find((f) => f.id === configSelections.fabric) ?? fabrics[0]);
 </script>
 
 <section class="drawer">
@@ -28,8 +28,8 @@
 				{#each fabrics as fabric (fabric.id)}
 					<button
 						class="swatch-btn"
-						class:selected={fabricSelection.id === fabric.id}
-						onclick={() => (fabricSelection.id = fabric.id)}
+						class:selected={configSelections.fabric === fabric.id}
+						onclick={() => (configSelections.fabric = fabric.id)}
 					>
 						<span class="swatch" style="background-image: url({fabricImageUrl(fabric.file)});"></span>
 						<span class="swatch-label">{fabric.name}</span>

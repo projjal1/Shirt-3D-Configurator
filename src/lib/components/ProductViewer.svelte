@@ -7,7 +7,11 @@
 	import modelUrl from '$lib/assets/models/regular_straight.glb?url';
 	import fabrics from '$lib/data/fabrics.json';
 	import { fabricImageUrl } from '$lib/data/fabricImages';
-	import { fabricSelection } from '$lib/stores/fabricSelection.svelte';
+	import meshVariantsData from '$lib/data/meshVariants.json';
+	import { configSelections } from '$lib/stores/configSelections.svelte';
+	import type { MeshVariants } from '$lib/types/meshVariants';
+
+	const meshVariants = meshVariantsData as MeshVariants;
 
 	// Source .glb files can come out of Blender at arbitrary scale/origin.
 	// Rather than depend on manual export settings, normalize whatever we're
@@ -57,8 +61,32 @@
 		});
 	}
 
+	// Groundwork for mesh-variant swapping (collar/fit/sleeve/details styles):
+	// each category in meshVariants.json lists its options' exact mesh names.
+	// Categories with no options yet (current model has no variant meshes)
+	// are skipped entirely, so this is a no-op until that data exists.
+	function applyMeshVisibility(root: THREE.Object3D) {
+		for (const category of Object.keys(meshVariants) as (keyof MeshVariants)[]) {
+			const options = meshVariants[category];
+			if (options.length === 0) continue;
+
+			const selectedId = configSelections[category];
+			const selected = options.find((option) => option.id === selectedId) ?? options[0];
+
+			for (const option of options) {
+				const isSelected = option.id === selected.id;
+				for (const meshName of option.meshNames) {
+					const mesh = root.getObjectByName(meshName);
+					if (mesh) mesh.visible = isSelected;
+				}
+			}
+		}
+	}
+
 	$effect(() => {
-		if (scene) applyFabric(scene, fabricSelection.id);
+		if (!scene) return;
+		applyFabric(scene, configSelections.fabric);
+		applyMeshVisibility(scene);
 	});
 
 	onMount(() => {
