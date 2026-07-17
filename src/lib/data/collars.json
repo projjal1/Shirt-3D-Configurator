@@ -1,0 +1,23 @@
+[
+	{
+		"id": "classic.001",
+		"name": "Spread Collar",
+		"file": "spread_collar.jpg",
+		"description": "A timeless collar style that exudes sophistication and elegance.",
+		"mesh": "classic.001"
+	},
+	{
+		"id": "classic.002",
+		"name": "Narrow Collar",
+		"file": "narrow_collar.jpg",
+		"description": "A slimmer collar with a modern, tailored silhouette.",
+		"mesh": "classic.002"
+	},
+	{
+		"id": "classic.003",
+		"name": "No Collar",
+		"file": "no-collar.jpg",
+		"description": "An open, collarless neckline for a relaxed finish.",
+		"mesh": ""
+	}
+]

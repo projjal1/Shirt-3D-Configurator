@@ -63,18 +63,16 @@
 
 	// Groundwork for mesh-variant swapping (collar/fit/sleeve/details styles):
 	// each category in meshVariants.json lists the exact mesh names that are
-	// its selectable options; only the selected one stays visible. Categories
-	// with no options yet are skipped entirely, so this is a no-op until that
-	// data exists.
+	// its selectable options; only the mesh matching the current selection
+	// stays visible. An empty/unmatched selection (e.g. a "None" option)
+	// hides every mesh in that category. Categories with no options yet are
+	// skipped entirely, so this is a no-op until that data exists.
 	function applyMeshVisibility(root: THREE.Object3D) {
 		for (const category of Object.keys(meshVariants) as (keyof MeshVariants)[]) {
 			const meshNames = meshVariants[category];
 			if (meshNames.length === 0) continue;
 
-			const selected = meshNames.includes(configSelections[category])
-				? configSelections[category]
-				: meshNames[0];
-
+			const selected = configSelections[category];
 			for (const meshName of meshNames) {
 				const mesh = root.getObjectByName(meshName);
 				if (mesh) mesh.visible = meshName === selected;

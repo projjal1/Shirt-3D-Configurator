@@ -2,6 +2,7 @@
 	import TopNav from '$lib/components/TopNav.svelte';
 	import Sidebar from '$lib/components/Sidebar.svelte';
 	import FabricDrawer from '$lib/components/FabricDrawer.svelte';
+	import CollarDrawer from '$lib/components/CollarDrawer.svelte';
 	import Stage from '$lib/components/Stage.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 
@@ -17,6 +18,8 @@
 
 			{#if activePanel === 'fabric'}
 				<FabricDrawer />
+			{:else if activePanel === 'collar'}
+				<CollarDrawer />
 			{/if}
 
 			<div class="stage-area">
