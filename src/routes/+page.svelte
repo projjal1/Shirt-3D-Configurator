@@ -3,6 +3,8 @@
 	import Sidebar from '$lib/components/Sidebar.svelte';
 	import FabricDrawer from '$lib/components/FabricDrawer.svelte';
 	import CollarDrawer from '$lib/components/CollarDrawer.svelte';
+	import FitDrawer from '$lib/components/FitDrawer.svelte';
+	import SleeveDrawer from '$lib/components/SleeveDrawer.svelte';
 	import Stage from '$lib/components/Stage.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 
@@ -20,6 +22,10 @@
 				<FabricDrawer />
 			{:else if activePanel === 'collar'}
 				<CollarDrawer />
+			{:else if activePanel === 'sleeve'}
+				<SleeveDrawer />
+			{:else if activePanel === 'fit'}
+				<FitDrawer />
 			{/if}
 
 			<div class="stage-area">

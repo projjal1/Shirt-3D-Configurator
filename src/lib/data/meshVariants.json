@@ -1,6 +1,6 @@
 {
-	"collar": ["classic001", "classic002"],
-	"fit": [],
-	"sleeve": [],
+	"collar": ["collar1", "collar2"],
+	"fit": ["fit1", "fit2"],
+	"sleeve": ["sleeve1", "sleeve2"],
 	"details": []
 }

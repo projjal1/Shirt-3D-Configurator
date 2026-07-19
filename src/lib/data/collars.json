@@ -1,23 +1,23 @@
 [
 	{
-		"id": "classic.003",
+		"id": "collar.000",
 		"name": "No Collar",
 		"file": "no-collar.jpg",
 		"description": "An open, collarless neckline for a relaxed finish.",
 		"mesh": ""
 	},
 	{
-		"id": "classic.001",
+		"id": "collar.001",
 		"name": "Spread Collar",
 		"file": "spread_collar.jpg",
 		"description": "A timeless collar style that exudes sophistication and elegance.",
-		"mesh": "classic001"
+		"mesh": "collar1"
 	},
 	{
-		"id": "classic.002",
+		"id": "collar.002",
 		"name": "Narrow Collar",
 		"file": "narrow_collar.jpg",
 		"description": "A slimmer collar with a modern, tailored silhouette.",
-		"mesh": "classic002"
+		"mesh": "collar2"
 	}
 ]

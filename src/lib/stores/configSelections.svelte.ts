@@ -1,5 +1,7 @@
 import fabrics from '$lib/data/fabrics.json';
 import collars from '$lib/data/collars.json';
+import fits from '$lib/data/fits.json';
+import sleeves from '$lib/data/sleeves.json';
 
 // Single reactive source of truth for every user-facing choice: fabric maps
 // to a material texture, the rest map to mesh visibility groups. Exported
@@ -10,7 +12,7 @@ import collars from '$lib/data/collars.json';
 export const configSelections = $state({
 	fabric: fabrics[0].id,
 	collar: collars[0]?.mesh ?? '',
-	fit: '',
-	sleeve: '',
+	fit: fits[0]?.mesh ?? '',
+	sleeve: sleeves[0]?.mesh ?? '',
 	details: ''
 });
