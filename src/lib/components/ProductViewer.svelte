@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { Canvas, T } from '@threlte/core';
 	import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+	import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 	import * as THREE from 'three';
 	import CameraControls from './CameraControls.svelte';
 	import modelUrl from '$lib/assets/models/model.glb?url';
@@ -93,7 +94,15 @@
 	});
 
 	onMount(() => {
+		// The model is exported with Draco geometry compression, so GLTFLoader
+		// needs a DRACOLoader pointed at the decoder files (copied into
+		// static/draco/ from three's own examples/jsm/libs/draco/gltf/) or it
+		// can't decode the mesh data at all.
+		const dracoLoader = new DRACOLoader();
+		dracoLoader.setDecoderPath('/draco/');
+
 		const loader = new GLTFLoader();
+		loader.setDRACOLoader(dracoLoader);
 		loader.load(modelUrl, (gltf) => {
 			const box = new THREE.Box3().setFromObject(gltf.scene);
 			const size = new THREE.Vector3();
@@ -112,6 +121,7 @@
 			camDistance = scaledHeight / (2 * HEIGHT_FILL_RATIO * Math.tan(fovRad / 2));
 
 			scene = gltf.scene;
+			dracoLoader.dispose();
 		});
 	});
 </script>
