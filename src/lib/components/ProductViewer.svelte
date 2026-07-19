@@ -4,9 +4,7 @@
 	import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 	import * as THREE from 'three';
 	import CameraControls from './CameraControls.svelte';
-	import SceneEnvironment from './SceneEnvironment.svelte';
 	import modelUrl from '$lib/assets/models/model.glb?url';
-	import weaveNormalUrl from '$lib/assets/textures/weave-normal.png?url';
 	import fabrics from '$lib/data/fabrics.json';
 	import { fabricImageUrl } from '$lib/data/fabricImages';
 	import meshVariantsData from '$lib/data/meshVariants.json';
@@ -33,54 +31,40 @@
 	let camDistance = $state(2.4);
 	let scene = $state<THREE.Object3D | undefined>(undefined);
 
+	const textureLoader = new THREE.TextureLoader();
 	const textureCache = new Map<string, THREE.Texture>();
-	const MAX_ANISOTROPY = 8;
 
-	// UV islands are texel-density-matched across meshes (Average Islands
+	// UV islands are now texel-density-matched across meshes (Average Islands
 	// Scale in Blender), so a single repeat count tiles consistently everywhere.
-	const PRINT_REPEAT = 12;
-	const WEAVE_REPEAT = 30;
-
-	// Texture/material construction touches the DOM (Image elements), so it
-	// must stay client-only - this app prerenders, and `document` doesn't
-	// exist during that SSR pass. Everything below is created in onMount.
-	let textureLoader: THREE.TextureLoader | undefined;
-	let fabricMaterial: THREE.MeshPhysicalMaterial | undefined;
+	const REPEAT_COUNT = 12;
 
 	function textureFor(file: string) {
-		if (!textureLoader) return undefined;
 		let texture = textureCache.get(file);
 		if (!texture) {
 			texture = textureLoader.load(fabricImageUrl(file));
 			texture.colorSpace = THREE.SRGBColorSpace;
 			texture.wrapS = THREE.RepeatWrapping;
 			texture.wrapT = THREE.RepeatWrapping;
-			texture.repeat.set(PRINT_REPEAT, PRINT_REPEAT);
-			texture.anisotropy = MAX_ANISOTROPY;
+			texture.repeat.set(REPEAT_COUNT, REPEAT_COUNT);
 			textureCache.set(file, texture);
 		}
 		return texture;
 	}
 
-	function applyGarmentMaterial(root: THREE.Object3D) {
-		if (!fabricMaterial) return;
-		const material = fabricMaterial;
+	function applyFabric(root: THREE.Object3D, fabricId: string) {
+		const fabric = fabrics.find((f) => f.id === fabricId) ?? fabrics[0];
+		const texture = textureFor(fabric.file);
+
 		root.traverse((obj) => {
 			const mesh = obj as THREE.Mesh;
 			if (!mesh.isMesh) return;
-			const originalMaterials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-			for (const original of originalMaterials) original.dispose();
-			mesh.material = material;
+			const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+			for (const material of materials) {
+				const standard = material as THREE.MeshStandardMaterial;
+				standard.map = texture;
+				standard.needsUpdate = true;
+			}
 		});
-	}
-
-	function applyFabric(fabricId: string) {
-		if (!fabricMaterial) return;
-		const fabric = fabrics.find((f) => f.id === fabricId) ?? fabrics[0];
-		const texture = textureFor(fabric.file);
-		if (!texture) return;
-		fabricMaterial.map = texture;
-		fabricMaterial.needsUpdate = true;
 	}
 
 	// Groundwork for mesh-variant swapping (collar/fit/sleeve/details styles):
@@ -103,42 +87,12 @@
 	}
 
 	$effect(() => {
-		applyFabric(configSelections.fabric);
-	});
-
-	$effect(() => {
 		if (!scene) return;
+		applyFabric(scene, configSelections.fabric);
 		applyMeshVisibility(scene);
 	});
 
 	onMount(() => {
-		textureLoader = new THREE.TextureLoader();
-
-		// A weave normal map is what actually reads as "cloth" rather than flat
-		// print - it's static (not swapped per-fabric), tiled much finer than
-		// the print texture, and must stay in linear space (never sRGB-decoded).
-		const weaveNormalMap = textureLoader.load(weaveNormalUrl);
-		weaveNormalMap.colorSpace = THREE.NoColorSpace;
-		weaveNormalMap.wrapS = THREE.RepeatWrapping;
-		weaveNormalMap.wrapT = THREE.RepeatWrapping;
-		weaveNormalMap.repeat.set(WEAVE_REPEAT, WEAVE_REPEAT);
-		weaveNormalMap.anisotropy = MAX_ANISOTROPY;
-
-		// One physical material shared across every garment mesh: sheen is what
-		// gives fabric its soft rim-glow (MeshStandardMaterial has no such
-		// property), and sharing a single instance means a fabric swap is one
-		// map assignment rather than a re-traverse of the whole mesh tree.
-		fabricMaterial = new THREE.MeshPhysicalMaterial({
-			roughness: 0.85,
-			metalness: 0,
-			sheen: 1,
-			sheenRoughness: 0.4,
-			sheenColor: new THREE.Color(0xffffff),
-			normalMap: weaveNormalMap,
-			normalScale: new THREE.Vector2(0.4, 0.4)
-		});
-		applyFabric(configSelections.fabric);
-
 		const loader = new GLTFLoader();
 		loader.load(modelUrl, (gltf) => {
 			const box = new THREE.Box3().setFromObject(gltf.scene);
@@ -157,15 +111,12 @@
 			const fovRad = (FOV * Math.PI) / 180;
 			camDistance = scaledHeight / (2 * HEIGHT_FILL_RATIO * Math.tan(fovRad / 2));
 
-			applyGarmentMaterial(gltf.scene);
 			scene = gltf.scene;
 		});
 	});
 </script>
 
 <Canvas>
-	<SceneEnvironment />
-
 	<T.PerspectiveCamera makeDefault position={[0, camDistance * 0.08, camDistance]} fov={FOV}>
 		<CameraControls
 			minDistance={camDistance * 0.5}
