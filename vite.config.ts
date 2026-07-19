@@ -1,4 +1,4 @@
-import adapter from '@sveltejs/adapter-static';
+import adapter from 'svelte-adapter-azure-swa';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
@@ -21,16 +21,14 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 
-			// Fully static build for Azure Static Web Apps' Standard hosting
-			// (no server runtime needed) - the whole app is a single
-			// prerendered route, so no SPA fallback is required. Output lands
-			// in build/, which SWA's app config should point output_location at.
-			adapter: adapter({
-				pages: 'build',
-				assets: 'build',
-				fallback: undefined,
-				strict: true
-			})
+			// Azure Static Web Apps deployment via svelte-adapter-azure-swa:
+			// static assets go to build/static, and an Azure Function for SSR
+			// goes to build/server (barely used here since the app's single
+			// route is fully prerendered, but this keeps the door open for
+			// server routes later without an adapter swap). SWA app config:
+			//   app_location: ./          api_location: build/server
+			//   output_location: build/static
+			adapter: adapter()
 		})
 	]
 });
