@@ -1,0 +1,10 @@
+{
+	"mimeTypes": {
+		".glb": "model/gltf-binary",
+		".gltf": "model/gltf+json"
+	},
+	"navigationFallback": {
+		"rewrite": "/index.html",
+		"exclude": ["/assets/*", "/*.{css,js,json,jpg,jpeg,png,svg,glb,gltf,ico,webp,txt}"]
+	}
+}
