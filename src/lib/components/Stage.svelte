@@ -20,12 +20,13 @@
 				<line x1="8" y1="11" x2="14" y2="11" />
 			</svg>
 		</button>
-		<button class="ctrl-btn" aria-label="Rotate to back" onclick={() => (showBack = !showBack)}>
+		<button class="ctrl-btn rotate-btn" onclick={() => (showBack = !showBack)}>
 			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 				<path d="M23 4v6h-6" />
 				<path d="M1 20v-6h6" />
 				<path d="M3.5 9a9 9 0 0114.85-3.36L23 10M1 14l4.65 4.36A9 9 0 0020.5 15" />
 			</svg>
+			<span class="rotate-label">Rotate to back</span>
 		</button>
 		<button class="ctrl-btn" aria-label="Share">
 			<svg width="18" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -94,6 +95,21 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		color: var(--color-ink);
+	}
+
+	.rotate-btn {
+		width: auto;
+		padding: 0 20px 0 16px;
+		gap: 8px;
+		border-radius: 9999px;
+	}
+
+	.rotate-label {
+		font-family: var(--font-sans);
+		font-size: 13px;
+		font-weight: 500;
+		white-space: nowrap;
 		color: var(--color-ink);
 	}
 </style>
