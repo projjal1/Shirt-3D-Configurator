@@ -52,20 +52,25 @@
 		return texture;
 	}
 
-	function applyFabric(root: THREE.Object3D, fabricId: string) {
+	// Every mesh in the model, keyed by name, resolved once when the model
+	// loads. Visibility toggling used to call root.getObjectByName() (a fresh
+	// recursive tree walk) per mesh name on every selection change - with ~6
+	// variant meshes across 3 categories, that's up to 6 tree walks per click.
+	let meshesByName: Map<string, THREE.Mesh> | undefined;
+
+	function applyFabric(fabricId: string) {
+		if (!meshesByName) return;
 		const fabric = fabrics.find((f) => f.id === fabricId) ?? fabrics[0];
 		const texture = textureFor(fabric.file);
 
-		root.traverse((obj) => {
-			const mesh = obj as THREE.Mesh;
-			if (!mesh.isMesh) return;
+		for (const mesh of meshesByName.values()) {
 			const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
 			for (const material of materials) {
 				const standard = material as THREE.MeshStandardMaterial;
 				standard.map = texture;
 				standard.needsUpdate = true;
 			}
-		});
+		}
 	}
 
 	// Groundwork for mesh-variant swapping (collar/fit/sleeve/details styles):
@@ -74,23 +79,33 @@
 	// stays visible. An empty/unmatched selection (e.g. a "None" option)
 	// hides every mesh in that category. Categories with no options yet are
 	// skipped entirely, so this is a no-op until that data exists.
-	function applyMeshVisibility(root: THREE.Object3D) {
+	function applyMeshVisibility() {
+		if (!meshesByName) return;
 		for (const category of Object.keys(meshVariants) as (keyof MeshVariants)[]) {
 			const meshNames = meshVariants[category];
 			if (meshNames.length === 0) continue;
 
 			const selected = configSelections[category];
 			for (const meshName of meshNames) {
-				const mesh = root.getObjectByName(meshName);
+				const mesh = meshesByName.get(meshName);
 				if (mesh) mesh.visible = meshName === selected;
 			}
 		}
 	}
 
+	// Split so a collar/fit/sleeve switch doesn't also re-touch every
+	// material's texture (and vice versa) - each effect only re-runs for the
+	// selection fields it actually reads.
 	$effect(() => {
-		if (!scene) return;
-		applyFabric(scene, configSelections.fabric);
-		applyMeshVisibility(scene);
+		applyFabric(configSelections.fabric);
+	});
+
+	$effect(() => {
+		configSelections.collar;
+		configSelections.fit;
+		configSelections.sleeve;
+		configSelections.details;
+		applyMeshVisibility();
 	});
 
 	onMount(() => {
@@ -119,6 +134,14 @@
 			const scaledHeight = size.y * scale;
 			const fovRad = (FOV * Math.PI) / 180;
 			camDistance = scaledHeight / (2 * HEIGHT_FILL_RATIO * Math.tan(fovRad / 2));
+
+			meshesByName = new Map();
+			gltf.scene.traverse((obj) => {
+				const mesh = obj as THREE.Mesh;
+				if (mesh.isMesh) meshesByName!.set(mesh.name, mesh);
+			});
+			applyFabric(configSelections.fabric);
+			applyMeshVisibility();
 
 			scene = gltf.scene;
 			dracoLoader.dispose();
