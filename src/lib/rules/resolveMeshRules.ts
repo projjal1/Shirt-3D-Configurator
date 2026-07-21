@@ -33,6 +33,13 @@ export interface MeshRuleResolution {
 
 	/** Mesh names to hide outright, on top of normal per-category visibility. */
 	extraHiddenMeshes: Set<string>;
+
+	/**
+	 * Mesh names to show that have no category of their own (see
+	 * $lib/data/dependentMeshes.ts) - these default to hidden, and this is
+	 * the only thing that can make one visible.
+	 */
+	extraVisibleMeshes: Set<string>;
 }
 
 /**
@@ -66,6 +73,7 @@ export function resolveMeshRules(
 		details: new Set()
 	};
 	const extraHiddenMeshes = new Set<string>();
+	const extraVisibleMeshes = new Set<string>();
 
 	for (const rule of rules) {
 		if (!rule.enabled) continue;
@@ -89,10 +97,14 @@ export function resolveMeshRules(
 			}
 		}
 
+		if (rule.then.showMeshes) {
+			for (const meshName of rule.then.showMeshes) extraVisibleMeshes.add(meshName);
+		}
+
 		if (rule.then.hideMeshes) {
 			for (const meshName of rule.then.hideMeshes) extraHiddenMeshes.add(meshName);
 		}
 	}
 
-	return { effectiveSelections, disabledOptions, extraHiddenMeshes };
+	return { effectiveSelections, disabledOptions, extraHiddenMeshes, extraVisibleMeshes };
 }

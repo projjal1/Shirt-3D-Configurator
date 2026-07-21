@@ -46,7 +46,9 @@ export const configSelections = $state({
 // Consumers:
 //   - src/lib/components/ProductViewer.svelte reads `effectiveSelections`
 //     (not `configSelections`) to decide which mesh is visible per category,
-//     and hides anything in `getExtraHiddenMeshes()` outright.
+//     shows anything in `getExtraVisibleMeshes()` that has no category of
+//     its own (see $lib/data/dependentMeshes.ts), and hides anything in
+//     `getExtraHiddenMeshes()` outright.
 //   - Each category's Drawer component (via VariantDrawer.svelte) reads
 //     `disabledOptions` to grey out mesh values a rule has ruled out given
 //     the *other* categories' current picks, and reads `effectiveSelections`
@@ -58,10 +60,18 @@ export const configSelections = $state({
 // being re-exported directly, the way `configSelections` above is. Derived
 // values have to be exposed as getters/functions instead, which is exactly
 // what `effectiveSelections`/`disabledOptions` (get-accessor objects) and
-// `getExtraHiddenMeshes()` below do. Reading through a getter still tracks
-// reactively wherever it's called from - Svelte's dependency tracking
-// follows the actual signal reads, not how many function calls deep they
-// happen to sit behind.
+// `getExtraHiddenMeshes()`/`getExtraVisibleMeshes()` below do.
+//
+// IMPORTANT caveat learned the hard way: a getter's read only reliably
+// registers as a dependency of a $effect/$derived if it happens directly in
+// Svelte-compiled code (a component's script/template, another $effect or
+// $derived body) - NOT if it happens only inside a plain imported function
+// that some Svelte-compiled code merely calls with the getter object as an
+// argument. Consumers of these exports should read every property they need
+// directly in their own effect/derived body (building a plain snapshot
+// object if several are needed) rather than handing the live getter object
+// through to a helper function and reading it only there. See
+// ProductViewer.svelte's snapshotEffectiveSelections() for the pattern.
 // ---------------------------------------------------------------------------
 const meshSelections = $derived({
 	collar: configSelections.collar,
@@ -104,4 +114,8 @@ export const disabledOptions: Record<MeshVariantCategory, Set<string>> = {
 
 export function getExtraHiddenMeshes(): Set<string> {
 	return ruleResolution.extraHiddenMeshes;
+}
+
+export function getExtraVisibleMeshes(): Set<string> {
+	return ruleResolution.extraVisibleMeshes;
 }

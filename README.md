@@ -35,7 +35,7 @@ The garment is a single `.glb` ([src/lib/assets/models/model.glb](src/lib/assets
 | [`$lib/three/modelLoader.ts`](src/lib/three/modelLoader.ts) | Load the `.glb` (Draco-compressed) and index its meshes by name |
 | [`$lib/three/modelNormalize.ts`](src/lib/three/modelNormalize.ts) | Scale/center the loaded model, compute camera framing distance |
 | [`$lib/three/fabricMaterial.ts`](src/lib/three/fabricMaterial.ts) | Fabric texture loading/caching, applying one to every garment mesh |
-| [`$lib/three/meshVisibility.ts`](src/lib/three/meshVisibility.ts) | Decide which mesh per category is shown |
+| [`$lib/three/meshVisibility.ts`](src/lib/three/meshVisibility.ts) | Decide which mesh per category (and each dependent mesh) is shown |
 | [`$lib/rules/resolveMeshRules.ts`](src/lib/rules/resolveMeshRules.ts) | Evaluate mesh compatibility rules (see below) |
 | [`$lib/stores/configSelections.svelte.ts`](src/lib/stores/configSelections.svelte.ts) | The reactive selection state everything else reads from |
 
@@ -67,11 +67,15 @@ Every drawer (Fabric/Collar/Fit/Sleeve) is a thin wrapper around one shared [Var
 
 ### Mesh compatibility rules
 
-There's a small rules engine for expressing "when the user picks X in one category, do Y to the mesh state" - e.g. force another category to a specific value, greyed out an incompatible drawer option, or hide a mesh outright. It ships with **zero active rules** (no compatibility requirement exists yet), so it changes nothing about current behavior until you add one.
+There's a small rules engine for expressing "when the user picks X in one category, do Y to the mesh state" - e.g. force another category to a specific value, grey out an incompatible drawer option, or show/hide a mesh outright. It ships with **zero active rules** (no compatibility requirement exists yet), so it changes nothing about current behavior until you add one.
 
-To add a rule, edit [`$lib/data/meshRules.ts`](src/lib/data/meshRules.ts) - it has a worked, copy/paste-able example in its header comment. The full shape is documented in [`$lib/types/meshRules.ts`](src/lib/types/meshRules.ts); the evaluation semantics (rules read the user's raw picks, not each other's forced output, so they don't cascade or chain) are documented in [`$lib/rules/resolveMeshRules.ts`](src/lib/rules/resolveMeshRules.ts).
+To add a rule, edit [`$lib/data/meshRules.ts`](src/lib/data/meshRules.ts) - it has two worked, copy/paste-able examples in its header comment. The full shape is documented in [`$lib/types/meshRules.ts`](src/lib/types/meshRules.ts); the evaluation semantics (rules read the user's raw picks, not each other's forced output, so they don't cascade or chain) are documented in [`$lib/rules/resolveMeshRules.ts`](src/lib/rules/resolveMeshRules.ts).
 
 A rule's effect is layered on top of the user's actual picks, never overwriting them (`configSelections` in the store stays raw; `effectiveSelections` is the rule-adjusted view everything else reads). That means a forced override automatically reverts to the user's original pick once the rule stops matching - it isn't destructive.
+
+**Meshes with no drawer of their own** (nothing for the user to click, e.g. an overlay/accessory mesh that only makes sense for a particular fit) are declared in [`$lib/data/dependentMeshes.ts`](src/lib/data/dependentMeshes.ts) - also empty by default. A mesh listed there defaults to hidden and is shown only while a rule's `then.showMeshes` includes it; `meshVariants.json`/category logic never touches it. Adding one is two steps: list the mesh's exact `.glb` node name in `dependentMeshes.ts`, then write a rule targeting it with `showMeshes`.
+
+> **Svelte 5 gotcha, learned from a real regression**: `effectiveSelections` and the `getExtra*Meshes()` functions are backed by `$derived` state, exposed as getters (Svelte doesn't allow exporting a bare `$derived` binding from a module). Reading their properties only registers as a dependency of an `$effect` if the read happens directly in Svelte-compiled code - reading them inside a plain imported function that the effect merely calls (like `applyMeshVisibility`) does *not* reliably track, and the effect will silently stop re-running. Always resolve a plain snapshot inside the effect first (see `ProductViewer.svelte`'s `snapshotEffectiveSelections()`) and pass that along instead of the live getter object.
 
 ### Draco decoder files
 

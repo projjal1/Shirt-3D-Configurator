@@ -20,7 +20,9 @@
 // (in particular: rules see the user's RAW picks, not each other's forced
 // output - they don't cascade, which keeps a large rule list predictable).
 //
-// Worked example (kept here, disabled, as a copy/paste starting point):
+// Worked examples (kept here, disabled, as copy/paste starting points):
+//
+// 1. Forcing/disabling another category's options:
 //
 // {
 // 	id: 'no-collar-forces-full-sleeve',
@@ -33,6 +35,21 @@
 // 	then: {
 // 		forceSelection: { sleeve: 'sleeve1' },
 // 		disableOptions: { sleeve: ['sleeve2'] }
+// 	}
+// }
+//
+// 2. Showing a mesh that has no category/drawer of its own (see
+//    $lib/data/dependentMeshes.ts - the mesh name must be listed there too,
+//    or applyMeshVisibility never touches it):
+//
+// {
+// 	id: 'modern-fit-shows-button-placket',
+// 	description:
+// 		'The button-placket overlay mesh only fits the Modern Fit body shape.',
+// 	enabled: false,
+// 	when: [{ category: 'fit', equals: 'fit1' }],
+// 	then: {
+// 		showMeshes: ['buttonPlacket']
 // 	}
 // }
 //

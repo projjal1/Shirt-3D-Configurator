@@ -55,12 +55,29 @@ export interface MeshRuleEffect {
 
 	/**
 	 * Hide these exact mesh names outright, regardless of which category (if
-	 * any) they belong to. For meshes that aren't tied to a drawer at all
-	 * (e.g. a decorative/accessory mesh), this is the only way to react to a
-	 * rule - `forceSelection`/`disableOptions` only make sense for meshes
-	 * that are already one of a category's selectable options.
+	 * any) they belong to. Applied last, after everything else (including
+	 * `showMeshes` below), so this always wins if a mesh name somehow ends up
+	 * in both.
 	 */
 	hideMeshes?: string[];
+
+	/**
+	 * Show these exact mesh names - for meshes that have NO category/drawer
+	 * of their own (see `dependentMeshes` in $lib/data/dependentMeshes.ts).
+	 * A mesh listed there has no "natural" state to fall back to, so it
+	 * defaults to hidden and is visible ONLY while a matching rule's
+	 * `showMeshes` includes it - there's no need for a separate "hide it
+	 * again" rule for the opposite case, that's just what happens when no
+	 * rule matches.
+	 *
+	 * This is unrelated to `forceSelection`: a mesh that's already one of a
+	 * category's selectable options (has a drawer) should always be
+	 * controlled with `forceSelection`, which correctly keeps that
+	 * category's exclusivity (hides its sibling options) - `showMeshes`
+	 * bypasses category logic entirely and is only meant for meshes outside
+	 * any category.
+	 */
+	showMeshes?: string[];
 }
 
 export interface MeshRule {

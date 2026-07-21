@@ -25,10 +25,12 @@
 	import CameraControls from './CameraControls.svelte';
 	import modelUrl from '$lib/assets/models/model.glb?url';
 	import meshVariantsData from '$lib/data/meshVariants.json';
+	import { dependentMeshes } from '$lib/data/dependentMeshes';
 	import {
 		configSelections,
 		effectiveSelections,
-		getExtraHiddenMeshes
+		getExtraHiddenMeshes,
+		getExtraVisibleMeshes
 	} from '$lib/stores/configSelections.svelte';
 	import type { MeshVariantCategory, MeshVariants } from '$lib/types/meshVariants';
 	import { loadGarmentModel } from '$lib/three/modelLoader';
@@ -106,18 +108,29 @@
 	});
 
 	// Mesh visibility reacts to the RULE-ADJUSTED selections
-	// (effectiveSelections/getExtraHiddenMeshes(), exported from the store),
-	// not the raw configSelections - so a mesh compatibility rule (see
-	// $lib/data/meshRules.ts) changes what's actually shown even when the
-	// user's own raw pick in that category hasn't changed. See
-	// snapshotEffectiveSelections() above for why this reads through that
-	// helper instead of passing effectiveSelections straight through.
+	// (effectiveSelections/getExtraVisibleMeshes()/getExtraHiddenMeshes(),
+	// exported from the store), not the raw configSelections - so a mesh
+	// compatibility rule (see $lib/data/meshRules.ts) changes what's
+	// actually shown even when the user's own raw pick in that category
+	// hasn't changed. See snapshotEffectiveSelections() above for why this
+	// reads through that helper instead of passing effectiveSelections
+	// straight through - getExtraVisibleMeshes()/getExtraHiddenMeshes() need
+	// the same care: call them directly here, don't pass the store's getter
+	// exports into a helper and read them only there.
 	$effect(() => {
 		const selections = snapshotEffectiveSelections();
+		const visibleMeshes = getExtraVisibleMeshes();
 		const hiddenMeshes = getExtraHiddenMeshes();
 
 		if (!meshesByName) return;
-		applyMeshVisibility(meshesByName, meshVariants, selections, hiddenMeshes);
+		applyMeshVisibility(
+			meshesByName,
+			meshVariants,
+			selections,
+			dependentMeshes,
+			visibleMeshes,
+			hiddenMeshes
+		);
 	});
 
 	onMount(() => {
@@ -131,7 +144,14 @@
 				// $state" comment above for why the two $effects above can't
 				// be relied on to do this on their own the first time.
 				applyFabricToMeshes(meshesByName, configSelections.fabric, fabricTextures);
-				applyMeshVisibility(meshesByName, meshVariants, snapshotEffectiveSelections(), getExtraHiddenMeshes());
+				applyMeshVisibility(
+					meshesByName,
+					meshVariants,
+					snapshotEffectiveSelections(),
+					dependentMeshes,
+					getExtraVisibleMeshes(),
+					getExtraHiddenMeshes()
+				);
 
 				scene = loaded.scene;
 			})
