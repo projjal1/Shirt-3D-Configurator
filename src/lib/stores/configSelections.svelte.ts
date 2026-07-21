@@ -2,13 +2,25 @@ import fabrics from '$lib/data/fabrics.json';
 import collars from '$lib/data/collars.json';
 import fits from '$lib/data/fits.json';
 import sleeves from '$lib/data/sleeves.json';
+import { meshRules } from '$lib/data/meshRules';
+import { resolveMeshRules } from '$lib/rules/resolveMeshRules';
+import type { MeshVariantCategory } from '$lib/types/meshVariants';
 
-// Single reactive source of truth for every user-facing choice: fabric maps
-// to a material texture, the rest map to mesh visibility groups. Exported
-// .glb files start with every variant mesh visible, so each category's
-// default comes from its own options data's first entry (matching whatever
-// order that data defines) rather than assuming a mesh should be shown -
-// categories with no options data yet just default to '' (nothing shown).
+// ---------------------------------------------------------------------------
+// configSelections: the single reactive source of truth for every
+// user-facing choice. `fabric` maps to a material texture; `collar`/`fit`/
+// `sleeve`/`details` each map to a mesh-visibility group (which one mesh in
+// that category is shown - see src/lib/types/meshVariants.ts).
+//
+// Exported .glb files start with every variant mesh visible, so each
+// category's default comes from its own options data's first entry
+// (whatever order that data defines) rather than assuming a mesh should be
+// shown. Categories with no options data yet just default to '' (nothing
+// shown). Collar's data deliberately puts a "No Collar" (mesh: '') option
+// first, so the model starts bare; fit/sleeve have no such "none" concept
+// (a garment always needs one of each), so their first real option is the
+// default instead.
+// ---------------------------------------------------------------------------
 export const configSelections = $state({
 	fabric: fabrics[0].id,
 	collar: collars[0]?.mesh ?? '',
@@ -16,3 +28,80 @@ export const configSelections = $state({
 	sleeve: sleeves[0]?.mesh ?? '',
 	details: ''
 });
+
+// ---------------------------------------------------------------------------
+// Rule-adjusted ("effective") state, layered on top of the raw picks above.
+//
+// `configSelections` always holds exactly what the user last clicked in each
+// drawer - it's never overwritten by a rule. That matters: if a rule forces
+// `sleeve` to a specific value while some other category is selected, and
+// the user later changes that other category away again, their *original*
+// sleeve pick should reappear on its own rather than staying stuck on the
+// forced value. Deriving the rule-adjusted view instead of mutating the raw
+// store gets that behavior for free.
+//
+// Only collar/fit/sleeve/details participate in rules (fabric is a material
+// choice, not a mesh-visibility one, so it's intentionally excluded here).
+//
+// Consumers:
+//   - src/lib/components/ProductViewer.svelte reads `effectiveSelections`
+//     (not `configSelections`) to decide which mesh is visible per category,
+//     and hides anything in `getExtraHiddenMeshes()` outright.
+//   - Each category's Drawer component (via VariantDrawer.svelte) reads
+//     `disabledOptions` to grey out mesh values a rule has ruled out given
+//     the *other* categories' current picks, and reads `effectiveSelections`
+//     (not `configSelections`) so a forced value highlights as "selected"
+//     even though the user didn't literally click it.
+//
+// Svelte doesn't allow exporting a bare `$derived` binding from a module
+// (https://svelte.dev/e/derived_invalid_export) - only `$state` survives
+// being re-exported directly, the way `configSelections` above is. Derived
+// values have to be exposed as getters/functions instead, which is exactly
+// what `effectiveSelections`/`disabledOptions` (get-accessor objects) and
+// `getExtraHiddenMeshes()` below do. Reading through a getter still tracks
+// reactively wherever it's called from - Svelte's dependency tracking
+// follows the actual signal reads, not how many function calls deep they
+// happen to sit behind.
+// ---------------------------------------------------------------------------
+const meshSelections = $derived({
+	collar: configSelections.collar,
+	fit: configSelections.fit,
+	sleeve: configSelections.sleeve,
+	details: configSelections.details
+} satisfies Record<MeshVariantCategory, string>);
+
+const ruleResolution = $derived(resolveMeshRules(meshSelections, meshRules));
+
+export const effectiveSelections: Record<MeshVariantCategory, string> = {
+	get collar() {
+		return ruleResolution.effectiveSelections.collar;
+	},
+	get fit() {
+		return ruleResolution.effectiveSelections.fit;
+	},
+	get sleeve() {
+		return ruleResolution.effectiveSelections.sleeve;
+	},
+	get details() {
+		return ruleResolution.effectiveSelections.details;
+	}
+};
+
+export const disabledOptions: Record<MeshVariantCategory, Set<string>> = {
+	get collar() {
+		return ruleResolution.disabledOptions.collar;
+	},
+	get fit() {
+		return ruleResolution.disabledOptions.fit;
+	},
+	get sleeve() {
+		return ruleResolution.disabledOptions.sleeve;
+	},
+	get details() {
+		return ruleResolution.disabledOptions.details;
+	}
+};
+
+export function getExtraHiddenMeshes(): Set<string> {
+	return ruleResolution.extraHiddenMeshes;
+}
