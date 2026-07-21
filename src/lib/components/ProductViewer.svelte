@@ -30,7 +30,7 @@
 		effectiveSelections,
 		getExtraHiddenMeshes
 	} from '$lib/stores/configSelections.svelte';
-	import type { MeshVariants } from '$lib/types/meshVariants';
+	import type { MeshVariantCategory, MeshVariants } from '$lib/types/meshVariants';
 	import { loadGarmentModel } from '$lib/three/modelLoader';
 	import { normalizeModelScale, computeCameraDistance } from '$lib/three/modelNormalize';
 	import { createFabricTextureManager, applyFabricToMeshes } from '$lib/three/fabricMaterial';
@@ -78,6 +78,23 @@
 
 	const fabricTextures = createFabricTextureManager();
 
+	// effectiveSelections is a get-accessor object (see configSelections.svelte.ts
+	// for why it has to be exposed that way, rather than as a plain object).
+	// Its properties must be read directly inside Svelte-compiled code (a
+	// component's script/template, an $effect body) to correctly register as
+	// a dependency - reading them only inside a plain imported function
+	// (like applyMeshVisibility) does not reliably track, so callers resolve
+	// a plain snapshot here first and pass that along instead of the live
+	// getter object itself.
+	function snapshotEffectiveSelections(): Record<MeshVariantCategory, string> {
+		return {
+			collar: effectiveSelections.collar,
+			fit: effectiveSelections.fit,
+			sleeve: effectiveSelections.sleeve,
+			details: effectiveSelections.details
+		};
+	}
+
 	// Fabric is independent of mesh-variant visibility (see fabricMaterial.ts
 	// header comment) - kept as its own $effect, reading only
 	// configSelections.fabric, so switching collar/fit/sleeve/details never
@@ -92,10 +109,15 @@
 	// (effectiveSelections/getExtraHiddenMeshes(), exported from the store),
 	// not the raw configSelections - so a mesh compatibility rule (see
 	// $lib/data/meshRules.ts) changes what's actually shown even when the
-	// user's own raw pick in that category hasn't changed.
+	// user's own raw pick in that category hasn't changed. See
+	// snapshotEffectiveSelections() above for why this reads through that
+	// helper instead of passing effectiveSelections straight through.
 	$effect(() => {
+		const selections = snapshotEffectiveSelections();
+		const hiddenMeshes = getExtraHiddenMeshes();
+
 		if (!meshesByName) return;
-		applyMeshVisibility(meshesByName, meshVariants, effectiveSelections, getExtraHiddenMeshes());
+		applyMeshVisibility(meshesByName, meshVariants, selections, hiddenMeshes);
 	});
 
 	onMount(() => {
@@ -109,7 +131,7 @@
 				// $state" comment above for why the two $effects above can't
 				// be relied on to do this on their own the first time.
 				applyFabricToMeshes(meshesByName, configSelections.fabric, fabricTextures);
-				applyMeshVisibility(meshesByName, meshVariants, effectiveSelections, getExtraHiddenMeshes());
+				applyMeshVisibility(meshesByName, meshVariants, snapshotEffectiveSelections(), getExtraHiddenMeshes());
 
 				scene = loaded.scene;
 			})
