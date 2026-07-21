@@ -146,7 +146,7 @@
 	});
 </script>
 
-<Canvas>
+<Canvas shadows={THREE.VSMShadowMap}>
 	<T.PerspectiveCamera makeDefault position={[0, camDistance * 0.08, camDistance]} fov={FOV}>
 		<CameraControls
 			minDistance={camDistance * 0.5}
