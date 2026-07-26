@@ -92,14 +92,13 @@
 		return {
 			collar: effectiveSelections.collar,
 			fit: effectiveSelections.fit,
-			sleeve: effectiveSelections.sleeve,
-			details: effectiveSelections.details
+			sleeve: effectiveSelections.sleeve
 		};
 	}
 
 	// Fabric is independent of mesh-variant visibility (see fabricMaterial.ts
 	// header comment) - kept as its own $effect, reading only
-	// configSelections.fabric, so switching collar/fit/sleeve/details never
+	// configSelections.fabric, so switching collar/fit/sleeve never
 	// redundantly re-touches every mesh's material.
 	$effect(() => {
 		const fabricId = configSelections.fabric;

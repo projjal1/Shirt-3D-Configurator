@@ -9,14 +9,13 @@ import type { MeshVariantCategory } from '$lib/types/meshVariants';
 // ---------------------------------------------------------------------------
 // configSelections: the single reactive source of truth for every
 // user-facing choice. `fabric` maps to a material texture; `collar`/`fit`/
-// `sleeve`/`details` each map to a mesh-visibility group (which one mesh in
-// that category is shown - see src/lib/types/meshVariants.ts).
+// `sleeve` each map to a mesh-visibility group (which one mesh in that
+// category is shown - see src/lib/types/meshVariants.ts).
 //
 // Exported .glb files start with every variant mesh visible, so each
 // category's default comes from its own options data's first entry
 // (whatever order that data defines) rather than assuming a mesh should be
-// shown. Categories with no options data yet just default to '' (nothing
-// shown). Collar's data deliberately puts a "No Collar" (mesh: '') option
+// shown. Collar's data deliberately puts a "No Collar" (mesh: '') option
 // first, so the model starts bare; fit/sleeve have no such "none" concept
 // (a garment always needs one of each), so their first real option is the
 // default instead.
@@ -25,8 +24,7 @@ export const configSelections = $state({
 	fabric: fabrics[0].id,
 	collar: collars[0]?.mesh ?? '',
 	fit: fits[0]?.mesh ?? '',
-	sleeve: sleeves[0]?.mesh ?? '',
-	details: ''
+	sleeve: sleeves[0]?.mesh ?? ''
 });
 
 // ---------------------------------------------------------------------------
@@ -40,8 +38,8 @@ export const configSelections = $state({
 // forced value. Deriving the rule-adjusted view instead of mutating the raw
 // store gets that behavior for free.
 //
-// Only collar/fit/sleeve/details participate in rules (fabric is a material
-// choice, not a mesh-visibility one, so it's intentionally excluded here).
+// Only collar/fit/sleeve participate in rules (fabric is a material choice,
+// not a mesh-visibility one, so it's intentionally excluded here).
 //
 // Consumers:
 //   - src/lib/components/ProductViewer.svelte reads `effectiveSelections`
@@ -76,8 +74,7 @@ export const configSelections = $state({
 const meshSelections = $derived({
 	collar: configSelections.collar,
 	fit: configSelections.fit,
-	sleeve: configSelections.sleeve,
-	details: configSelections.details
+	sleeve: configSelections.sleeve
 } satisfies Record<MeshVariantCategory, string>);
 
 const ruleResolution = $derived(resolveMeshRules(meshSelections, meshRules));
@@ -91,9 +88,6 @@ export const effectiveSelections: Record<MeshVariantCategory, string> = {
 	},
 	get sleeve() {
 		return ruleResolution.effectiveSelections.sleeve;
-	},
-	get details() {
-		return ruleResolution.effectiveSelections.details;
 	}
 };
 
@@ -106,9 +100,6 @@ export const disabledOptions: Record<MeshVariantCategory, Set<string>> = {
 	},
 	get sleeve() {
 		return ruleResolution.disabledOptions.sleeve;
-	},
-	get details() {
-		return ruleResolution.disabledOptions.details;
 	}
 };
 
