@@ -1,6 +1,5 @@
 {
-	"collar": ["collar1", "collar2"],
-	"fit": ["fit1", "fit2"],
-	"sleeve": ["sleeve1", "sleeve2"],
-	"details": []
+	"collar": ["classic", "semispread"],
+	"fit": ["classiccut", "moderncut"],
+	"sleeve": ["fullsleeve", "halfsleeve"]
 }
