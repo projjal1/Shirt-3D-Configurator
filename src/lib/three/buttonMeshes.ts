@@ -59,9 +59,12 @@ export interface ButtonColorGroupDef {
 	roughness: number;
 	/**
 	 * The swatches this group's drawer offers. Buttons and thread get
-	 * different palettes - button colors follow the materials a dress shirt
-	 * button is actually made from (pearl, corozo, horn), thread colors
-	 * follow spool stock. The two thread groups deliberately share one
+	 * different palettes, and deliberately non-overlapping ones: the thread
+	 * range is the conventional one (neutrals from white to black, plus
+	 * navy/sky/burgundy/tan/forest), so the button range is picked to sit
+	 * against it - warm, mid-value and off-hue - rather than repeating those
+	 * same colors under different names. A button and its stitching should
+	 * read as two things. The two thread groups deliberately share one
 	 * palette: they're the same thread on a real shirt, and they're still
 	 * chosen independently because each has its own store field. Split
 	 * threadColors.json in two if they ever need to diverge.

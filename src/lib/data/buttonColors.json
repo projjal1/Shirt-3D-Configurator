@@ -1,62 +1,62 @@
 [
 	{
-		"id": "button-color.pearl",
-		"name": "Mother of Pearl",
-		"color": "#F2EFE6",
-		"description": "The classic dress-shirt button - a soft pearlescent white that suits every fabric."
+		"id": "button-color.sand",
+		"name": "Warm Sand",
+		"color": "#CBB18A",
+		"description": "A mid warm neutral - light enough for dark stitching, deep enough for white."
 	},
 	{
-		"id": "button-color.ivory",
-		"name": "Ivory Corozo",
-		"color": "#E5DCC5",
-		"description": "Warm ivory nut with a subtle grain, at home with cream and light blue shirtings."
+		"id": "button-color.blush",
+		"name": "Blush Nude",
+		"color": "#E0C3B4",
+		"description": "Soft pink-beige that warms a plain white shirt without reading as colour."
 	},
 	{
-		"id": "button-color.smoke",
-		"name": "Smoke Grey",
-		"color": "#9B9EA3",
-		"description": "A muted grey that recedes into the shirt - quiet and thoroughly business-like."
+		"id": "button-color.sage",
+		"name": "Sage",
+		"color": "#9BA88A",
+		"description": "Muted green-grey, understated against both white and navy stitching."
 	},
 	{
-		"id": "button-color.charcoal",
-		"name": "Charcoal",
-		"color": "#33353A",
-		"description": "Near-black charcoal for a sharp, contemporary finish."
+		"id": "button-color.amber",
+		"name": "Amber",
+		"color": "#C4882B",
+		"description": "Golden corozo with real warmth - striking under black or forest thread."
 	},
 	{
-		"id": "button-color.jet",
-		"name": "Jet Black",
-		"color": "#17181A",
-		"description": "Full black for maximum contrast on a white shirt - formal and deliberate."
+		"id": "button-color.terracotta",
+		"name": "Terracotta",
+		"color": "#A85438",
+		"description": "Burnt clay red, warm where the burgundy thread is cool and wine-toned."
 	},
 	{
-		"id": "button-color.navy",
-		"name": "Navy",
-		"color": "#1E2C4A",
-		"description": "Deep navy for a considered contrast against white and pale shirtings."
+		"id": "button-color.copper",
+		"name": "Copper",
+		"color": "#7A4A2A",
+		"description": "Deep reddish brown, a richer alternative to plain horn."
 	},
 	{
-		"id": "button-color.horn",
-		"name": "Dark Horn",
-		"color": "#4A3527",
-		"description": "Rich brown horn, the traditional choice for heavier and earth-toned fabrics."
+		"id": "button-color.olive",
+		"name": "Olive",
+		"color": "#6E7042",
+		"description": "Dusty yellow-green - lighter and warmer than the forest thread it pairs with."
 	},
 	{
-		"id": "button-color.tan",
-		"name": "Tan Horn",
-		"color": "#A9784E",
-		"description": "Lighter horn with a honeyed cast - warm against oxford and chambray."
+		"id": "button-color.teal",
+		"name": "Deep Teal",
+		"color": "#1F5A5E",
+		"description": "Blue-green with real depth, distinct from the navy and sky in the thread range."
 	},
 	{
-		"id": "button-color.burgundy",
-		"name": "Burgundy",
-		"color": "#5E1F2A",
-		"description": "Oxblood red, a bold accent that still reads as tailoring rather than novelty."
+		"id": "button-color.plum",
+		"name": "Plum",
+		"color": "#4A2B44",
+		"description": "Muted purple, the quietest way to add colour to a formal shirt."
 	},
 	{
-		"id": "button-color.forest",
-		"name": "Forest Green",
-		"color": "#24422F",
-		"description": "Deep green for a distinctive finish on tattersall and country shirtings."
+		"id": "button-color.espresso",
+		"name": "Espresso",
+		"color": "#35251B",
+		"description": "Almost-black brown - maximum ground for pale stitching, without going flat black."
 	}
 ]
