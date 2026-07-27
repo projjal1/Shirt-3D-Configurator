@@ -1,0 +1,38 @@
+[
+	{
+		"id": "thread-color.white",
+		"name": "White",
+		"color": "#F7F7F4",
+		"description": "The default on almost every dress shirt - stitching that disappears into the cloth."
+	},
+	{
+		"id": "thread-color.ivory",
+		"name": "Ivory",
+		"color": "#E9E1D0",
+		"description": "A warmer white for cream and ecru shirtings, where pure white would read cold."
+	},
+	{
+		"id": "thread-color.silver",
+		"name": "Silver Grey",
+		"color": "#AFB2B7",
+		"description": "A soft grey that outlines the detail without drawing attention to it."
+	},
+	{
+		"id": "thread-color.navy",
+		"name": "Navy",
+		"color": "#1E2C4A",
+		"description": "Tonal navy - a deliberate but restrained accent on a light shirt."
+	},
+	{
+		"id": "thread-color.black",
+		"name": "Black",
+		"color": "#1A1A1C",
+		"description": "Maximum definition. Best kept for formal shirts in white or deep tones."
+	},
+	{
+		"id": "thread-color.burgundy",
+		"name": "Burgundy",
+		"color": "#5C1A24",
+		"description": "A discreet flash of colour, traditional on the buttonhole of a tailored shirt."
+	}
+]

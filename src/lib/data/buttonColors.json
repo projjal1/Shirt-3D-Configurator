@@ -1,32 +1,38 @@
 [
 	{
-		"id": "button-color.white",
-		"name": "Classic White",
-		"color": "#F5F5F0",
-		"description": "Crisp white for a clean, classic finish."
+		"id": "button-color.pearl",
+		"name": "Mother of Pearl",
+		"color": "#F2EFE6",
+		"description": "The classic dress-shirt button - a soft pearlescent white that suits every fabric."
 	},
 	{
-		"id": "button-color.charcoal",
-		"name": "Charcoal",
-		"color": "#2B2B2E",
-		"description": "Deep charcoal for a sharp, contemporary look."
+		"id": "button-color.ivory",
+		"name": "Ivory Corozo",
+		"color": "#E5DCC5",
+		"description": "Warm ivory nut with a subtle grain, at home with cream and light blue shirtings."
+	},
+	{
+		"id": "button-color.smoke",
+		"name": "Smoke Grey",
+		"color": "#9B9EA3",
+		"description": "A muted grey that recedes into the shirt - quiet and thoroughly business-like."
 	},
 	{
 		"id": "button-color.navy",
 		"name": "Navy",
-		"color": "#1B2A4A",
-		"description": "Rich navy for a subtle contrast against lighter fabrics."
+		"color": "#1E2C4A",
+		"description": "Deep navy for a considered contrast against white and pale shirtings."
 	},
 	{
-		"id": "button-color.ivory",
-		"name": "Ivory",
-		"color": "#EDE6D6",
-		"description": "Warm ivory for a soft, understated finish."
+		"id": "button-color.charcoal",
+		"name": "Charcoal",
+		"color": "#33353A",
+		"description": "Near-black charcoal for a sharp, contemporary finish."
 	},
 	{
-		"id": "button-color.burgundy",
-		"name": "Burgundy",
-		"color": "#5C1A24",
-		"description": "Deep burgundy for a bold accent detail."
+		"id": "button-color.horn",
+		"name": "Dark Horn",
+		"color": "#4A3527",
+		"description": "Rich brown horn, the traditional choice for heavier and earth-toned fabrics."
 	}
 ]

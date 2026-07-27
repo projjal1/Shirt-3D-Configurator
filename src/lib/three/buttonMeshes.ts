@@ -18,6 +18,19 @@
 // ---------------------------------------------------------------------------
 
 import { categoryMeshNames } from '$lib/data/variantCategories';
+import buttonColors from '$lib/data/buttonColors.json';
+import threadColors from '$lib/data/threadColors.json';
+
+/** One swatch in a group's palette - a CSS color plus its drawer copy. */
+export interface ButtonColorOption {
+	id: string;
+	name: string;
+	color: string;
+	description: string;
+	// Structurally compatible with VariantDrawer's VariantOption, which is
+	// generic over the option shape and so carries an index signature.
+	[key: string]: unknown;
+}
 
 /**
  * One independently-colorable group. The key doubles as the field name in
@@ -44,6 +57,16 @@ export interface ButtonColorGroupDef {
 	 * these have to be set at all rather than inherited from the .glb.
 	 */
 	roughness: number;
+	/**
+	 * The swatches this group's drawer offers. Buttons and thread get
+	 * different palettes - button colors follow the materials a dress shirt
+	 * button is actually made from (pearl, corozo, horn), thread colors
+	 * follow spool stock. The two thread groups deliberately share one
+	 * palette: they're the same thread on a real shirt, and they're still
+	 * chosen independently because each has its own store field. Split
+	 * threadColors.json in two if they ever need to diverge.
+	 */
+	palette: ButtonColorOption[];
 }
 
 export const BUTTON_COLOR_GROUPS: Record<ButtonColorGroup, ButtonColorGroupDef> = {
@@ -51,19 +74,22 @@ export const BUTTON_COLOR_GROUPS: Record<ButtonColorGroup, ButtonColorGroupDef> 
 		label: 'Buttons',
 		sectionLabel: 'BUTTON COLOR',
 		meshes: categoryMeshNames('button'),
-		roughness: 0.4
+		roughness: 0.4,
+		palette: buttonColors
 	},
 	buttonholeThreadColor: {
 		label: 'Hole Thread',
 		sectionLabel: 'BUTTONHOLE THREAD COLOR',
 		meshes: ['buttonholethread', 'CollarButtonHole'],
-		roughness: 0.75
+		roughness: 0.75,
+		palette: threadColors
 	},
 	buttonThreadColor: {
 		label: 'Btn Thread',
 		sectionLabel: 'BUTTON THREAD COLOR',
 		meshes: categoryMeshNames('buttonThread'),
-		roughness: 0.75
+		roughness: 0.75,
+		palette: threadColors
 	}
 };
 

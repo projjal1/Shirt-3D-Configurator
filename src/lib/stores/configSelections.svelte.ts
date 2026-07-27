@@ -6,6 +6,7 @@ import plackets from '$lib/data/plackets.json';
 import buttons from '$lib/data/buttons.json';
 import buttonThreads from '$lib/data/buttonThreads.json';
 import buttonColors from '$lib/data/buttonColors.json';
+import threadColors from '$lib/data/threadColors.json';
 import { meshRules } from '$lib/data/meshRules';
 import { resolveMeshRules } from '$lib/rules/resolveMeshRules';
 import type { MeshVariantCategory } from '$lib/types/meshVariants';
@@ -41,10 +42,11 @@ export const configSelections = $state({
 	buttonThread: buttonThreads[0]?.id ?? '',
 	// One field per button-color group (see $lib/three/buttonMeshes.ts) - the
 	// button, the buttonhole thread and the button thread each have their own
-	// drawer and are colored independently. Field names match the group ids.
+	// drawer, palette and default, and are colored independently. Field names
+	// match the group ids.
 	buttonColor: buttonColors[0].id,
-	buttonholeThreadColor: buttonColors[0].id,
-	buttonThreadColor: buttonColors[0].id
+	buttonholeThreadColor: threadColors[0].id,
+	buttonThreadColor: threadColors[0].id
 });
 
 // ---------------------------------------------------------------------------

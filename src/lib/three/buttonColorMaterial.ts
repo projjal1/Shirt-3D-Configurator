@@ -12,7 +12,6 @@
 // ---------------------------------------------------------------------------
 
 import * as THREE from 'three';
-import buttonColors from '$lib/data/buttonColors.json';
 import {
 	BUTTON_COLOR_GROUPS,
 	BUTTON_COLOR_GROUP_IDS,
@@ -37,7 +36,8 @@ const BUTTON_METALNESS = 0;
  * Set each group's meshes to the color it currently has selected. `colors`
  * is a plain snapshot keyed by group id (NOT the live reactive store - see
  * ProductViewer.svelte's snapshot comment for why that distinction matters).
- * An unrecognized color id falls back to the first entry in buttonColors.json.
+ * An unrecognized color id falls back to the first swatch in that group's
+ * own palette.
  */
 export function applyButtonColorsToMeshes(
 	meshesByName: Map<string, THREE.Mesh>,
@@ -45,7 +45,7 @@ export function applyButtonColorsToMeshes(
 ): void {
 	for (const group of BUTTON_COLOR_GROUP_IDS) {
 		const def = BUTTON_COLOR_GROUPS[group];
-		const option = buttonColors.find((c) => c.id === colors[group]) ?? buttonColors[0];
+		const option = def.palette.find((c) => c.id === colors[group]) ?? def.palette[0];
 
 		for (const meshName of def.meshes) {
 			const mesh = meshesByName.get(meshName);
