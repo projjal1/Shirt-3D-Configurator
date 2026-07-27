@@ -8,19 +8,16 @@
 //     across the buttons and stitching
 //
 // Color and shape are separate concerns here. `button` and `buttonThread`
-// ARE mesh-variant categories (see meshVariants.json) - which shape is shown
-// is the visibility engine's job - while the groups below say what color
-// whichever shape is shown gets painted. So each group takes its mesh list
-// from meshVariants.json rather than naming meshes itself: adding a second
-// button shape later then needs no change here, its color follows
+// ARE mesh-variant categories (see $lib/data/variantCategories.ts) - which
+// shape is shown is the visibility engine's job - while the groups below say
+// what color whichever shape is shown gets painted. So each group takes its
+// mesh list from its category rather than naming meshes itself: adding a
+// second button shape later then needs no change here, its color follows
 // automatically. `buttonholeThread` has no shape variants, so it names its
-// mesh directly.
+// meshes directly.
 // ---------------------------------------------------------------------------
 
-import meshVariantsData from '$lib/data/meshVariants.json';
-import type { MeshVariants } from '$lib/types/meshVariants';
-
-const meshVariants = meshVariantsData as MeshVariants;
+import { categoryMeshNames } from '$lib/data/variantCategories';
 
 /**
  * One independently-colorable group. The key doubles as the field name in
@@ -53,19 +50,19 @@ export const BUTTON_COLOR_GROUPS: Record<ButtonColorGroup, ButtonColorGroupDef> 
 	buttonColor: {
 		label: 'Buttons',
 		sectionLabel: 'BUTTON COLOR',
-		meshes: meshVariants.button,
+		meshes: categoryMeshNames('button'),
 		roughness: 0.4
 	},
 	buttonholeThreadColor: {
 		label: 'Hole Thread',
 		sectionLabel: 'BUTTONHOLE THREAD COLOR',
-		meshes: ['buttonholethread'],
+		meshes: ['buttonholethread', 'CollarButtonHole'],
 		roughness: 0.75
 	},
 	buttonThreadColor: {
 		label: 'Btn Thread',
 		sectionLabel: 'BUTTON THREAD COLOR',
-		meshes: meshVariants.buttonThread,
+		meshes: categoryMeshNames('buttonThread'),
 		roughness: 0.75
 	}
 };

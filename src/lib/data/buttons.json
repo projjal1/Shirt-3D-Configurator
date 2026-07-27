@@ -3,6 +3,6 @@
 		"id": "btn.001",
 		"name": "Standard Button",
 		"description": "A classic four-hole button, the default across every style.",
-		"mesh": "cylinderbutton"
+		"mesh": ["cylinderbutton", "cylindercollarbutton"]
 	}
 ]

@@ -1,16 +1,20 @@
 [
-    {
-        "id": "sleeve.000",
-        "name": "Full sleeves",
-        "file": "full-sleeve.jpg",
-        "description": "Sleeves that extend from the shoulder to the wrist.",
-        "mesh": "fullsleeve"
-    },
-    {
-        "id": "sleeve.001",
-        "name": "Half sleeves",
-        "file": "short-sleeve.jpg",
-        "description": "Sleeves that extend from the shoulder to the elbow.",
-        "mesh": "halfsleeve"
-    }
+	{
+		"id": "sleeve.000",
+		"name": "Full sleeves",
+		"file": "full-sleeve.jpg",
+		"description": "Sleeves that extend from the shoulder to the wrist.",
+		"mesh": [
+			"fullsleeve"
+		]
+	},
+	{
+		"id": "sleeve.001",
+		"name": "Half sleeves",
+		"file": "short-sleeve.jpg",
+		"description": "Sleeves that extend from the shoulder to the elbow.",
+		"mesh": [
+			"halfsleeve"
+		]
+	}
 ]

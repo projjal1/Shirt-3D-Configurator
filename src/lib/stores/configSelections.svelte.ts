@@ -16,25 +16,29 @@ import type { MeshVariantCategory } from '$lib/types/meshVariants';
 // `sleeve`/`placket` each map to a mesh-visibility group (which one mesh in
 // that category is shown - see src/lib/types/meshVariants.ts).
 //
+// Every selection is an option ID (e.g. 'collar.001'), never a mesh name -
+// one option can own several meshes, so the ID is the only stable handle.
+// See $lib/types/meshVariants.ts.
+//
 // Exported .glb files start with every variant mesh visible, so each
 // category's default comes from its own options data's first entry
 // (whatever order that data defines) rather than assuming a mesh should be
-// shown. Collar's and placket's data deliberately put a "None" (mesh: '')
-// option first, so the model starts without them; fit/sleeve have no such
-// "none" concept (a garment always needs one of each), so their first real
-// option is the default instead.
+// shown. A data file can put a "None" (empty `mesh` array) option first if
+// the model should start without that part - plackets.json does; fit/sleeve
+// have no such "none" concept (a garment always needs one of each), so
+// their first real option is the default instead.
 // ---------------------------------------------------------------------------
 export const configSelections = $state({
 	fabric: fabrics[0].id,
-	collar: collars[0]?.mesh ?? '',
-	fit: fits[0]?.mesh ?? '',
-	sleeve: sleeves[0]?.mesh ?? '',
-	placket: plackets[0]?.mesh ?? '',
+	collar: collars[0]?.id ?? '',
+	fit: fits[0]?.id ?? '',
+	sleeve: sleeves[0]?.id ?? '',
+	placket: plackets[0]?.id ?? '',
 	// button/buttonThread are mesh-variant categories with only one option
 	// today, so they have no drawer - but they still need a default here or
-	// their single mesh would be hidden outright (see meshVariants.ts).
-	button: buttons[0]?.mesh ?? '',
-	buttonThread: buttonThreads[0]?.mesh ?? '',
+	// their meshes would be hidden outright (see meshVariants.ts).
+	button: buttons[0]?.id ?? '',
+	buttonThread: buttonThreads[0]?.id ?? '',
 	// One field per button-color group (see $lib/three/buttonMeshes.ts) - the
 	// button, the buttonhole thread and the button thread each have their own
 	// drawer and are colored independently. Field names match the group ids.

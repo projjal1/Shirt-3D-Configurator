@@ -16,8 +16,8 @@
 	sectionLabel="FIT STYLES"
 	options={fits}
 	imageUrl={fitImageUrl}
-	getValue={(fit) => fit.mesh as string}
+	getValue={(fit) => fit.id}
 	selectedValue={effectiveSelections.fit}
 	disabledValues={disabledOptions.fit}
-	onSelect={(mesh) => (configSelections.fit = mesh)}
+	onSelect={(id) => (configSelections.fit = id)}
 />

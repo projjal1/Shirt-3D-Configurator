@@ -4,13 +4,17 @@
 		"name": "Classic Collar",
 		"file": "classic_collar.jpg",
 		"description": "A timeless collar style that exudes sophistication and elegance.",
-		"mesh": "classic"
+		"mesh": [
+			"classic"
+		]
 	},
 	{
 		"id": "collar.002",
 		"name": "Semi Spread Collar",
 		"file": "semi_spread_collar.jpg",
 		"description": "A slimmer collar with a modern, tailored silhouette.",
-		"mesh": "semispread"
+		"mesh": [
+			"semispread"
+		]
 	}
 ]

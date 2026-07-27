@@ -16,8 +16,8 @@
 	sectionLabel="SLEEVE STYLES"
 	options={sleeves}
 	imageUrl={sleeveImageUrl}
-	getValue={(sleeve) => sleeve.mesh as string}
+	getValue={(sleeve) => sleeve.id}
 	selectedValue={effectiveSelections.sleeve}
 	disabledValues={disabledOptions.sleeve}
-	onSelect={(mesh) => (configSelections.sleeve = mesh)}
+	onSelect={(id) => (configSelections.sleeve = id)}
 />

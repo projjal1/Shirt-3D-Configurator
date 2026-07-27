@@ -31,10 +31,10 @@
 // 		'Full Sleeve whenever No Collar is selected, and don't let Short ' +
 // 		'Sleeve be picked until a collar is chosen again.',
 // 	enabled: false,
-// 	when: [{ category: 'collar', equals: '' }],
+// 	when: [{ category: 'collar', equals: 'collar.000' }],
 // 	then: {
-// 		forceSelection: { sleeve: 'sleeve1' },
-// 		disableOptions: { sleeve: ['sleeve2'] }
+// 		forceSelection: { sleeve: 'sleeve.000' },
+// 		disableOptions: { sleeve: ['sleeve.001'] }
 // 	}
 // }
 //
@@ -47,15 +47,18 @@
 // 	description:
 // 		'The button-placket overlay mesh only fits the Modern Fit body shape.',
 // 	enabled: false,
-// 	when: [{ category: 'fit', equals: 'fit1' }],
+// 	when: [{ category: 'fit', equals: 'fit.001' }],
 // 	then: {
 // 		showMeshes: ['buttonPlacket']
 // 	}
 // }
 //
-// (mesh names above match meshVariants.json / collars.json / sleeves.json as
-// of when this was written - always check those files for the current
-// names rather than assuming these stay accurate.)
+// NOTE: `equals`, `forceSelection` and `disableOptions` all take option IDs
+// (collars.json's `id`, e.g. 'collar.001'), NOT mesh names - one option can
+// own several meshes, so the ID is the only stable handle. `showMeshes` and
+// `hideMeshes` are the exception: those name meshes directly, since they
+// deliberately bypass category logic. The IDs above are illustrative -
+// always check the option data files for the current ones.
 // ---------------------------------------------------------------------------
 
 import type { MeshRule } from '$lib/types/meshRules';
@@ -66,7 +69,7 @@ export const meshRules: MeshRule[] = [
         description:
             'The cuff overlay mesh only fits the Full Sleeve body shape.',
         enabled: true,
-        when: [{ category: 'sleeve', equals: 'fullsleeve' }],
+        when: [{ category: 'sleeve', equals: 'sleeve.000' }],
         then: {
             showMeshes: ['straight_cuff']
         }

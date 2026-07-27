@@ -17,8 +17,9 @@ import type { MeshVariantCategory } from './meshVariants';
 
 /**
  * One condition: "the given category's current raw selection equals this
- * mesh name". Use `''` to match the "nothing selected" / "None" state (e.g.
- * collars.json's "No Collar" option, whose mesh is `''`).
+ * option ID" - the `id` from that category's data file (e.g. 'collar.001'),
+ * NOT a mesh name. A "None" option (one with an empty `mesh` array, like
+ * plackets.json's "No Placket") is matched by its ID the same as any other.
  *
  * A rule's `when` is a list of conditions that must ALL be true (logical
  * AND). There's no OR - if you need "A or B", write two separate rules that
@@ -35,7 +36,7 @@ export interface MeshRuleCondition {
  */
 export interface MeshRuleEffect {
 	/**
-	 * Force one or more OTHER categories to a specific mesh value, overriding
+	 * Force one or more OTHER categories to a specific option ID, overriding
 	 * whatever the user last clicked in that category's drawer. This does not
 	 * change the user's stored pick (see resolveMeshRules.ts) - it only
 	 * changes what's *effectively* shown, so if the triggering condition
@@ -44,7 +45,7 @@ export interface MeshRuleEffect {
 	forceSelection?: Partial<Record<MeshVariantCategory, string>>;
 
 	/**
-	 * Mark these mesh values as unavailable in their category's drawer (shown
+	 * Mark these option IDs as unavailable in their category's drawer (shown
 	 * greyed out and unclickable) while this rule is active. Purely a UI
 	 * signal - it does not by itself hide any mesh. Combine with
 	 * `forceSelection` when disabling the currently-active option in a

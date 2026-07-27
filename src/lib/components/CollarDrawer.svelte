@@ -21,8 +21,8 @@
 	sectionLabel="COLLAR STYLES"
 	options={collars}
 	imageUrl={collarImageUrl}
-	getValue={(collar) => collar.mesh as string}
+	getValue={(collar) => collar.id}
 	selectedValue={effectiveSelections.collar}
 	disabledValues={disabledOptions.collar}
-	onSelect={(mesh) => (configSelections.collar = mesh)}
+	onSelect={(id) => (configSelections.collar = id)}
 />

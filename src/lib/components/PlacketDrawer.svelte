@@ -16,8 +16,8 @@
 	sectionLabel="PLACKET STYLES"
 	options={plackets}
 	imageUrl={placketImageUrl}
-	getValue={(placket) => placket.mesh as string}
+	getValue={(placket) => placket.id}
 	selectedValue={effectiveSelections.placket}
 	disabledValues={disabledOptions.placket}
-	onSelect={(mesh) => (configSelections.placket = mesh)}
+	onSelect={(id) => (configSelections.placket = id)}
 />

@@ -1,16 +1,20 @@
 [
-    {
-        "id": "fit.000",
-        "name": "Bottom cut classic",
-        "file": "bottom_cut_classic.jpg",
-        "description": "A classic fit with a slightly tapered waist for a timeless silhouette.",    
-        "mesh": "classiccut"
-    },
-    {
-        "id": "fit.001",
-        "name": "Bottom cut modern",
-        "file": "bottom_cut_modern.jpg",
-        "description": "A modern fit that contours to the body for a sleek and tailored look.",
-        "mesh": "moderncut"
-    }
+	{
+		"id": "fit.000",
+		"name": "Bottom cut classic",
+		"file": "bottom_cut_classic.jpg",
+		"description": "A classic fit with a slightly tapered waist for a timeless silhouette.",
+		"mesh": [
+			"classiccut"
+		]
+	},
+	{
+		"id": "fit.001",
+		"name": "Bottom cut modern",
+		"file": "bottom_cut_modern.jpg",
+		"description": "A modern fit that contours to the body for a sleek and tailored look.",
+		"mesh": [
+			"moderncut"
+		]
+	}
 ]

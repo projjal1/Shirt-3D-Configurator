@@ -26,7 +26,7 @@
 	import * as THREE from 'three';
 	import CameraControls from './CameraControls.svelte';
 	import modelUrl from '$lib/assets/models/model.glb?url';
-	import meshVariantsData from '$lib/data/meshVariants.json';
+	import { variantCategories } from '$lib/data/variantCategories';
 	import { dependentMeshes } from '$lib/data/dependentMeshes';
 	import {
 		configSelections,
@@ -34,15 +34,13 @@
 		getExtraHiddenMeshes,
 		getExtraVisibleMeshes
 	} from '$lib/stores/configSelections.svelte';
-	import type { MeshVariantCategory, MeshVariants } from '$lib/types/meshVariants';
+	import type { MeshVariantCategory } from '$lib/types/meshVariants';
 	import { loadGarmentModel } from '$lib/three/modelLoader';
 	import { normalizeModelScale, computeCameraDistance } from '$lib/three/modelNormalize';
 	import { createFabricTextureManager, applyFabricToMeshes } from '$lib/three/fabricMaterial';
 	import { applyButtonColorsToMeshes } from '$lib/three/buttonColorMaterial';
 	import type { ButtonColorGroup } from '$lib/three/buttonMeshes';
 	import { applyMeshVisibility } from '$lib/three/meshVisibility';
-
-	const meshVariants = meshVariantsData as MeshVariants;
 
 	interface Props {
 		/** Spin the garment 180° to show its back - see CameraControls' spinTarget/targetRotationY. */
@@ -150,7 +148,7 @@
 		if (!meshesByName) return;
 		applyMeshVisibility(
 			meshesByName,
-			meshVariants,
+			variantCategories,
 			selections,
 			dependentMeshes,
 			visibleMeshes,
@@ -172,7 +170,7 @@
 				applyButtonColorsToMeshes(meshesByName, snapshotButtonColors());
 				applyMeshVisibility(
 					meshesByName,
-					meshVariants,
+					variantCategories,
 					snapshotEffectiveSelections(),
 					dependentMeshes,
 					getExtraVisibleMeshes(),

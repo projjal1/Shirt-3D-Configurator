@@ -1,8 +1,0 @@
-{
-	"collar": ["classic", "semispread"],
-	"fit": ["classiccut", "moderncut"],
-	"sleeve": ["fullsleeve", "halfsleeve"],
-	"placket": ["normal_placket_buttonside"],
-	"button": ["cylinderbutton"],
-	"buttonThread": ["buttonthread1"]
-}

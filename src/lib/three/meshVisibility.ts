@@ -3,13 +3,16 @@
 // dependent meshes (no category/drawer of their own - see
 // $lib/data/dependentMeshes.ts).
 //
-// The model ships every variant mesh visible (e.g. both collar1 and
-// collar2). Each category in meshVariants.json lists the exact mesh names
-// that are its selectable options; only the one matching the current
-// (rule-adjusted) selection stays visible, and the rest in that category are
-// hidden. An empty/unmatched selection (e.g. collars.json's "No Collar",
-// whose mesh is `''`) hides every mesh in that category. Categories with no
-// options yet (an empty array in meshVariants.json) are skipped entirely.
+// The model ships every variant mesh visible (e.g. both classic and
+// semispread). Each category (see $lib/data/variantCategories.ts) lists its
+// selectable options; only the meshes belonging to the option matching the
+// current (rule-adjusted) selection stay visible, and every other mesh in
+// that category is hidden.
+//
+// Selections are matched by option ID, not mesh name - an option can own
+// several meshes that always appear together (see MeshVariantOption). An
+// unmatched selection, or an option with an empty `mesh` array (e.g.
+// plackets.json's "No Placket"), hides everything in the category.
 //
 // Dependent meshes have no category to give them a "natural" state, so they
 // default to hidden and are shown only when a mesh rule's `showMeshes`
@@ -33,13 +36,14 @@ export function applyMeshVisibility(
 	extraHiddenMeshes: Set<string>
 ): void {
 	for (const category of Object.keys(meshVariants) as MeshVariantCategory[]) {
-		const meshNames = meshVariants[category];
-		if (meshNames.length === 0) continue;
-
 		const selected = effectiveSelections[category];
-		for (const meshName of meshNames) {
-			const mesh = meshesByName.get(meshName);
-			if (mesh) mesh.visible = meshName === selected;
+
+		for (const option of meshVariants[category]) {
+			const isSelected = option.id === selected;
+			for (const meshName of option.mesh) {
+				const mesh = meshesByName.get(meshName);
+				if (mesh) mesh.visible = isSelected;
+			}
 		}
 	}
 
