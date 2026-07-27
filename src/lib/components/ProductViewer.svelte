@@ -52,9 +52,23 @@
 		 * and the focus $effect below.
 		 */
 		focusPanel?: string | null;
+		/** Bound outward - see CameraControls' prop of the same name. */
+		zoomedIn?: boolean;
+		/**
+		 * Bump to send the view back to the opening framing. A counter rather
+		 * than a boolean because the interesting event is the request itself:
+		 * pressing zoom-out twice, or pressing it when no drawer is open, has
+		 * to work the same as the first time.
+		 */
+		resetNonce?: number;
 	}
 
-	let { showBack = false, focusPanel = null }: Props = $props();
+	let {
+		showBack = false,
+		focusPanel = null,
+		zoomedIn = $bindable(false),
+		resetNonce = 0
+	}: Props = $props();
 
 	// The model is normalized to this size (in Threlte scene units)
 	// regardless of how it was scaled when exported from Blender - see
@@ -206,6 +220,15 @@
 		return found;
 	}
 
+	// An explicit request to zoom out, independent of which drawer is open -
+	// the button stays useful once every drawer is closed, which is exactly
+	// the state pressing it leaves the app in.
+	$effect(() => {
+		resetNonce;
+		if (!scene) return;
+		focusRequest = { y: 0, distance: camDistance };
+	});
+
 	$effect(() => {
 		const panel = focusPanel;
 		// Re-frame when the selection changes too, not only when the drawer
@@ -282,6 +305,7 @@
 			maxDistance={camDistance * 2}
 			panLimitY={modelHalfHeight}
 			focus={focusRequest}
+			bind:zoomedIn
 			spinTarget={scene}
 			targetRotationY={showBack ? Math.PI : 0}
 		/>

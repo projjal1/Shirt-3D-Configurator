@@ -10,7 +10,10 @@
 	import Stage from '$lib/components/Stage.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 
-	let activePanel = $state('fabric');
+	// null means every drawer is closed - the state the zoom-out button
+	// leaves the app in. The sidebar then shows nothing as active, which is
+	// accurate: no drawer is open.
+	let activePanel = $state<string | null>('fabric');
 </script>
 
 <div class="app-shell">
@@ -39,7 +42,7 @@
 			{/if}
 
 			<div class="stage-area">
-				<Stage focusPanel={activePanel} />
+				<Stage focusPanel={activePanel} onZoomOut={() => (activePanel = null)} />
 			</div>
 		</main>
 	</div>

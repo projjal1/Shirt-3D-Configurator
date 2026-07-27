@@ -39,7 +39,13 @@
 		 * same drawer re-focuses even though nothing about the request
 		 * changed; undefined leaves the view exactly where the user left it.
 		 */
-		focus?: { y: number; distance: number };
+	focus?: { y: number; distance: number };
+		/**
+		 * Bound outward: true whenever the view sits closer than, or panned
+		 * away from, the opening framing. Drives the zoom-out button, which
+		 * has nothing to do when this is false.
+		 */
+		zoomedIn?: boolean;
 		/** Object to spin toward targetRotationY (e.g. the model, for a "show the back" flip). */
 		spinTarget?: THREE.Object3D;
 		targetRotationY?: number;
@@ -50,6 +56,7 @@
 		maxDistance,
 		panLimitY = 0.7,
 		focus,
+		zoomedIn = $bindable(false),
 		spinTarget,
 		targetRotationY = 0
 	}: Props = $props();
@@ -184,6 +191,18 @@
 		}
 
 		controls?.update();
+
+		if (controls) {
+			// Reassigned only on a real change: this runs every frame, and a
+			// blind assignment would re-render everything bound to it 60
+			// times a second. The pan check matters as much as the distance
+			// one - a view panned up to the collar still needs putting back
+			// even if the user never zoomed.
+			const isZoomedIn =
+				controls.getDistance() < farDistance - 0.001 || Math.abs(controls.target.y) > 0.001;
+			if (isZoomedIn !== zoomedIn) zoomedIn = isZoomedIn;
+		}
+
 		if (spinTarget) {
 			spinTarget.rotation.y = THREE.MathUtils.lerp(spinTarget.rotation.y, targetRotationY, 0.12);
 		}
