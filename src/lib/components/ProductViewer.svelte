@@ -66,6 +66,11 @@
 	// known, then gets recomputed once it loads (see onMount below).
 	let camDistance = $state(2.4);
 
+	// How far the view may pan up/down the garment - see CameraControls'
+	// panLimitY. Same story as camDistance: a placeholder until the model's
+	// real size is known.
+	let modelHalfHeight = $state(0.7);
+
 	// The loaded, normalized model root. Stays undefined until the async
 	// load in onMount finishes; the <T is={scene}> below is gated on that so
 	// nothing tries to render a half-loaded model.
@@ -161,6 +166,7 @@
 			.then((loaded) => {
 				const { scaledHeight } = normalizeModelScale(loaded.scene, TARGET_SIZE);
 				camDistance = computeCameraDistance(scaledHeight, FOV, HEIGHT_FILL_RATIO);
+				modelHalfHeight = scaledHeight / 2;
 
 				meshesByName = loaded.meshesByName;
 				// Apply current state immediately - see the "deliberately NOT
@@ -195,6 +201,7 @@
 		<CameraControls
 			minDistance={camDistance * 0.5}
 			maxDistance={camDistance * 2}
+			panLimitY={modelHalfHeight}
 			spinTarget={scene}
 			targetRotationY={showBack ? Math.PI : 0}
 		/>
