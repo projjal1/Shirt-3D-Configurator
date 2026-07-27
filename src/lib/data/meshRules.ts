@@ -60,4 +60,15 @@
 
 import type { MeshRule } from '$lib/types/meshRules';
 
-export const meshRules: MeshRule[] = [];
+export const meshRules: MeshRule[] = [
+    {
+        id: 'full-sleeve-shows-cuff',
+        description:
+            'The cuff overlay mesh only fits the Full Sleeve body shape.',
+        enabled: true,
+        when: [{ category: 'sleeve', equals: 'fullsleeve' }],
+        then: {
+            showMeshes: ['straight_cuff']
+        }
+    }
+];

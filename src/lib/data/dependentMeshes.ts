@@ -27,4 +27,4 @@
 // targeting it.
 // ---------------------------------------------------------------------------
 
-export const dependentMeshes: string[] = [];
+export const dependentMeshes: string[] = ["straight_cuff"];

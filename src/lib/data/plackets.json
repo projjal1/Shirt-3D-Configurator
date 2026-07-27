@@ -1,0 +1,16 @@
+[
+	{
+		"id": "plac.001",
+		"name": "No Placket",
+		"file": "no_placket.jpg",
+		"description": "Without a placket, this style offers a clean and minimalist look.",
+		"mesh": ""
+	},
+	{
+		"id": "plac.002",
+		"name": "Normal Placket",
+		"file": "normal_placket.jpg",
+		"description": "A standard placket that provides a classic and versatile appearance.",
+		"mesh": "normal_placket_buttonside"
+	}
+]
