@@ -81,6 +81,10 @@
 	const FOV = 35;
 	// Fraction of the canvas height the model should visually occupy once framed.
 	const HEIGHT_FILL_RATIO = 0.8;
+	// Tallest slice of the garment a focus will try to frame, as a fraction of
+	// TARGET_SIZE. Caps how far back a focus on a long part pulls - see the
+	// focus $effect below.
+	const MAX_FOCUS_HEIGHT_RATIO = 0.35;
 
 	// Distance the camera sits from the origin. Starts as a reasonable
 	// placeholder for the single frame before the model's real size is
@@ -189,18 +193,18 @@
 	let focusRequest = $state<{ y: number; distance: number } | undefined>(undefined);
 
 	/**
-	 * Centre height and height of the highest currently-visible mesh among
+	 * Top edge and height of the highest currently-visible mesh among
 	 * `names`. Highest rather than the union of them all: a button group's
 	 * meshes run from the collar down the placket, and framing that whole span
 	 * shows the detail no better than the default view did. The collar end is
 	 * also where these details read most clearly.
 	 */
-	function measureFocusMesh(names: string[]): { y: number; height: number } | undefined {
+	function measureFocusMesh(names: string[]): { top: number; height: number } | undefined {
 		if (!meshesByName) return undefined;
 		const box = new THREE.Box3();
 		const center = new THREE.Vector3();
 		const size = new THREE.Vector3();
-		let found: { y: number; height: number } | undefined;
+		let found: { top: number; height: number; y: number } | undefined;
 		for (const name of names) {
 			const mesh = meshesByName.get(name);
 			// Hidden meshes still have geometry and would happily report a
@@ -215,7 +219,7 @@
 			box.setFromObject(mesh);
 			if (box.isEmpty()) continue;
 			const { y } = box.getCenter(center);
-			if (!found || y > found.y) found = { y, height: box.getSize(size).y };
+			if (!found || y > found.y) found = { y, top: box.max.y, height: box.getSize(size).y };
 		}
 		return found;
 	}
@@ -243,8 +247,7 @@
 		if (!scene) return;
 
 		const names = panel === null ? undefined : focusMeshesForPanel(panel);
-		const measured = names && measureFocusMesh(names);
-		if (!measured) {
+		if (!names) {
 			// A drawer about the garment as a whole. Leaving the view buried
 			// in a close-up of a button would make it harder to judge than
 			// before the zoom existed, so go back to the opening framing.
@@ -252,14 +255,29 @@
 			return;
 		}
 
-		// Frame the part the same way the whole model is framed - filling
-		// HEIGHT_FILL_RATIO of the canvas - so a big part like the placket
-		// gets a modest zoom and a button gets as close as the controls
-		// allow. CameraControls clamps, so an impossibly close request is
-		// fine rather than something to guard against here.
+		const measured = measureFocusMesh(names);
+		// This drawer does have a subject, there just isn't one on the garment
+		// right now - "No Placket" being the case that matters. Leave the view
+		// alone rather than yanking it out to full garment: picking a placket
+		// re-runs this and frames it, and until then the user is most likely
+		// already looking at the right area.
+		if (!measured) return;
+
+		// Frame the top of the part, capped at a fraction of the garment.
+		// Without the cap a tall part is "framed" from so far back that
+		// opening its drawer does nothing visible - the placket runs nearly
+		// the full shirt, and fitting all of it means not zooming at all.
+		// Its top is where the style actually reads, same as for the collar
+		// and the buttons.
+		const height = Math.min(measured.height, TARGET_SIZE * MAX_FOCUS_HEIGHT_RATIO);
 		focusRequest = {
-			y: measured.y,
-			distance: computeCameraDistance(measured.height, FOV, HEIGHT_FILL_RATIO)
+			// Centre on the framed slice, which for a part shorter than the cap
+			// is simply the part's own centre.
+			y: measured.top - height / 2,
+			// Fill the same fraction of the canvas the whole model does at
+			// rest. CameraControls clamps, so an impossibly close request for
+			// something button-sized is fine rather than a case to guard here.
+			distance: computeCameraDistance(height, FOV, HEIGHT_FILL_RATIO)
 		};
 	});
 
