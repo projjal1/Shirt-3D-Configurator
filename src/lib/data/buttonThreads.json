@@ -1,0 +1,8 @@
+[
+	{
+		"id": "btnthr.001",
+		"name": "Standard Stitch",
+		"description": "A standard cross-stitch attaching the button.",
+		"mesh": "buttonthread1"
+	}
+]

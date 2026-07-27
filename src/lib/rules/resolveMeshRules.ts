@@ -70,7 +70,9 @@ export function resolveMeshRules(
 		collar: new Set(),
 		fit: new Set(),
 		sleeve: new Set(),
-		placket: new Set()
+		placket: new Set(),
+		button: new Set(),
+		buttonThread: new Set()
 	};
 	const extraHiddenMeshes = new Set<string>();
 	const extraVisibleMeshes = new Set<string>();

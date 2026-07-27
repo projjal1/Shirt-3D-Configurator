@@ -11,6 +11,8 @@
 		{ id: 'collar', label: 'Collar' },
 		{ id: 'placket', label: 'Placket' },
 		{ id: 'buttonColor', label: 'Buttons' },
+		{ id: 'buttonholeThreadColor', label: 'Hole Thread' },
+		{ id: 'buttonThreadColor', label: 'Btn Thread' },
 		{ id: 'sleeve', label: 'Sleeve' },
 		{ id: 'fit', label: 'Fit' }
 	];
@@ -42,6 +44,18 @@
 							<circle cx="15" cy="9" r="1" fill="currentColor" stroke="none" />
 							<circle cx="9" cy="15" r="1" fill="currentColor" stroke="none" />
 							<circle cx="15" cy="15" r="1" fill="currentColor" stroke="none" />
+						</svg>
+					{:else if item.id === 'buttonholeThreadColor'}
+						<!-- A buttonhole slit with stitching either side. -->
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<rect x="10" y="5" width="4" height="14" rx="2" />
+							<path d="M7 8v8M17 8v8" stroke-dasharray="2 2" />
+						</svg>
+					{:else if item.id === 'buttonThreadColor'}
+						<!-- The cross-stitch that holds a button on. -->
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<circle cx="12" cy="12" r="9" />
+							<path d="M9 9l6 6M15 9l-6 6" />
 						</svg>
 					{:else if item.id === 'sleeve'}
 						<svg width="16" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

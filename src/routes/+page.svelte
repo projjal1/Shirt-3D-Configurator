@@ -27,7 +27,11 @@
 			{:else if activePanel === 'placket'}
 				<PlacketDrawer />
 			{:else if activePanel === 'buttonColor'}
-				<ButtonColorDrawer />
+				<ButtonColorDrawer group="buttonColor" />
+			{:else if activePanel === 'buttonholeThreadColor'}
+				<ButtonColorDrawer group="buttonholeThreadColor" />
+			{:else if activePanel === 'buttonThreadColor'}
+				<ButtonColorDrawer group="buttonThreadColor" />
 			{:else if activePanel === 'sleeve'}
 				<SleeveDrawer />
 			{:else if activePanel === 'fit'}

@@ -38,7 +38,8 @@
 	import { loadGarmentModel } from '$lib/three/modelLoader';
 	import { normalizeModelScale, computeCameraDistance } from '$lib/three/modelNormalize';
 	import { createFabricTextureManager, applyFabricToMeshes } from '$lib/three/fabricMaterial';
-	import { applyButtonColorToMeshes } from '$lib/three/buttonColorMaterial';
+	import { applyButtonColorsToMeshes } from '$lib/three/buttonColorMaterial';
+	import type { ButtonColorGroup } from '$lib/three/buttonMeshes';
 	import { applyMeshVisibility } from '$lib/three/meshVisibility';
 
 	const meshVariants = meshVariantsData as MeshVariants;
@@ -96,7 +97,9 @@
 			collar: effectiveSelections.collar,
 			fit: effectiveSelections.fit,
 			sleeve: effectiveSelections.sleeve,
-			placket: effectiveSelections.placket
+			placket: effectiveSelections.placket,
+			button: effectiveSelections.button,
+			buttonThread: effectiveSelections.buttonThread
 		};
 	}
 
@@ -110,14 +113,23 @@
 		applyFabricToMeshes(meshesByName, fabricId, fabricTextures);
 	});
 
-	// Button/thread color: same independence rationale as fabric above - a
+	// Button/thread colors: same independence rationale as fabric above - a
 	// material property on a fixed set of meshes (see
 	// buttonColorMaterial.ts), unrelated to mesh visibility or the fabric
-	// texture, so switching it never redundantly re-touches either.
+	// texture, so switching one never redundantly re-touches either. Each
+	// group's field is read directly here so all three track as dependencies.
+	function snapshotButtonColors(): Record<ButtonColorGroup, string> {
+		return {
+			buttonColor: configSelections.buttonColor,
+			buttonholeThreadColor: configSelections.buttonholeThreadColor,
+			buttonThreadColor: configSelections.buttonThreadColor
+		};
+	}
+
 	$effect(() => {
-		const colorId = configSelections.buttonColor;
+		const colors = snapshotButtonColors();
 		if (!meshesByName) return;
-		applyButtonColorToMeshes(meshesByName, colorId);
+		applyButtonColorsToMeshes(meshesByName, colors);
 	});
 
 	// Mesh visibility reacts to the RULE-ADJUSTED selections
@@ -157,7 +169,7 @@
 				// $state" comment above for why the two $effects above can't
 				// be relied on to do this on their own the first time.
 				applyFabricToMeshes(meshesByName, configSelections.fabric, fabricTextures);
-				applyButtonColorToMeshes(meshesByName, configSelections.buttonColor);
+				applyButtonColorsToMeshes(meshesByName, snapshotButtonColors());
 				applyMeshVisibility(
 					meshesByName,
 					meshVariants,

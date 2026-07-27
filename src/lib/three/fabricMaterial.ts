@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import fabrics from '$lib/data/fabrics.json';
 import { fabricImageUrl } from '$lib/data/fabricImages';
+import { BUTTON_MESH_NAMES } from './buttonMeshes';
 
 // UV islands are texel-density-matched across meshes (Average Islands Scale
 // in Blender), so a single repeat count tiles consistently across the
@@ -66,7 +67,12 @@ export function applyFabricToMeshes(
 	const fabric = fabrics.find((f) => f.id === fabricId) ?? fabrics[0];
 	const texture = textures.textureFor(fabric.file);
 
-	for (const mesh of meshesByName.values()) {
+	for (const [meshName, mesh] of meshesByName) {
+		// Buttons and stitching are their own material concern (a solid color
+		// picked in the Buttons drawer - see buttonColorMaterial.ts). Without
+		// this skip, the fabric weave would tile across them too.
+		if (BUTTON_MESH_NAMES.includes(meshName)) continue;
+
 		const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
 		for (const material of materials) {
 			const standard = material as THREE.MeshStandardMaterial;

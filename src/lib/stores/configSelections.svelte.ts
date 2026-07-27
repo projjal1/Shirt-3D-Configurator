@@ -3,6 +3,8 @@ import collars from '$lib/data/collars.json';
 import fits from '$lib/data/fits.json';
 import sleeves from '$lib/data/sleeves.json';
 import plackets from '$lib/data/plackets.json';
+import buttons from '$lib/data/buttons.json';
+import buttonThreads from '$lib/data/buttonThreads.json';
 import buttonColors from '$lib/data/buttonColors.json';
 import { meshRules } from '$lib/data/meshRules';
 import { resolveMeshRules } from '$lib/rules/resolveMeshRules';
@@ -28,7 +30,17 @@ export const configSelections = $state({
 	fit: fits[0]?.mesh ?? '',
 	sleeve: sleeves[0]?.mesh ?? '',
 	placket: plackets[0]?.mesh ?? '',
-	buttonColor: buttonColors[0].id
+	// button/buttonThread are mesh-variant categories with only one option
+	// today, so they have no drawer - but they still need a default here or
+	// their single mesh would be hidden outright (see meshVariants.ts).
+	button: buttons[0]?.mesh ?? '',
+	buttonThread: buttonThreads[0]?.mesh ?? '',
+	// One field per button-color group (see $lib/three/buttonMeshes.ts) - the
+	// button, the buttonhole thread and the button thread each have their own
+	// drawer and are colored independently. Field names match the group ids.
+	buttonColor: buttonColors[0].id,
+	buttonholeThreadColor: buttonColors[0].id,
+	buttonThreadColor: buttonColors[0].id
 });
 
 // ---------------------------------------------------------------------------
@@ -79,7 +91,9 @@ const meshSelections = $derived({
 	collar: configSelections.collar,
 	fit: configSelections.fit,
 	sleeve: configSelections.sleeve,
-	placket: configSelections.placket
+	placket: configSelections.placket,
+	button: configSelections.button,
+	buttonThread: configSelections.buttonThread
 } satisfies Record<MeshVariantCategory, string>);
 
 const ruleResolution = $derived(resolveMeshRules(meshSelections, meshRules));
@@ -96,6 +110,12 @@ export const effectiveSelections: Record<MeshVariantCategory, string> = {
 	},
 	get placket() {
 		return ruleResolution.effectiveSelections.placket;
+	},
+	get button() {
+		return ruleResolution.effectiveSelections.button;
+	},
+	get buttonThread() {
+		return ruleResolution.effectiveSelections.buttonThread;
 	}
 };
 
@@ -111,6 +131,12 @@ export const disabledOptions: Record<MeshVariantCategory, Set<string>> = {
 	},
 	get placket() {
 		return ruleResolution.disabledOptions.placket;
+	},
+	get button() {
+		return ruleResolution.disabledOptions.button;
+	},
+	get buttonThread() {
+		return ruleResolution.disabledOptions.buttonThread;
 	}
 };
 
