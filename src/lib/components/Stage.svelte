@@ -73,6 +73,17 @@
 		align-self: stretch;
 	}
 
+	/* The canvas is created by Threlte inside ProductViewer, so it can't be
+	   targeted from here without :global. Grab cursor advertises that the
+	   garment is draggable - see CameraControls.svelte. */
+	.product-shot :global(canvas) {
+		cursor: grab;
+	}
+
+	.product-shot :global(canvas:active) {
+		cursor: grabbing;
+	}
+
 	.controls {
 		position: absolute;
 		bottom: 48px;

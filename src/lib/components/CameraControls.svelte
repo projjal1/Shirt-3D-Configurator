@@ -19,8 +19,19 @@
 		if (!renderer) return undefined;
 		const instance = new OrbitControls(camera.current, renderer.domElement);
 		instance.enableDamping = true;
+		// Drag orbits the camera around the garment. Panning stays off: it
+		// can push the model off-screen with nothing to bring it back, and
+		// the framing math in ProductViewer assumes the model sits at the
+		// origin. Zoom is OrbitControls' own, clamped by min/maxDistance
+		// below - both derived from the model's real size, so the user can't
+		// dolly inside the mesh or lose it in the distance.
 		instance.enablePan = false;
-		instance.enableRotate = false;
+		instance.enableRotate = true;
+		// Keep the camera in the upper hemisphere-ish band: a garment viewed
+		// from directly underneath or straight down reads as a mistake, not
+		// as a feature, and there's no horizon to re-orient against.
+		instance.minPolarAngle = Math.PI * 0.15;
+		instance.maxPolarAngle = Math.PI * 0.85;
 		instance.target.set(0, 0, 0);
 		return instance;
 	});
