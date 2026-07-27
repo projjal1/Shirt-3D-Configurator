@@ -1,6 +1,7 @@
 <footer class="footer">
 	<div class="inner">
-		<span class="copy">© 2024 <strong>THREAD&amp;TECH</strong> PRECISION MASTER TAILORS</span>
+		<!-- Copyright year should be current-->
+		<span class="copy">© {new Date().getFullYear()} <strong>THREAD&amp;TECH</strong> PRECISION MASTER TAILORS</span>
 		<div class="links">
 			<button type="button">PRIVACY</button>
 			<button type="button">TERMS</button>

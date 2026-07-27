@@ -9,18 +9,8 @@
 	import SleeveDrawer from '$lib/components/SleeveDrawer.svelte';
 	import Stage from '$lib/components/Stage.svelte';
 	import Footer from '$lib/components/Footer.svelte';
-	import { BUTTON_COLOR_GROUP_IDS, type ButtonColorGroup } from '$lib/three/buttonMeshes';
 
 	let activePanel = $state('fabric');
-
-	// The sidebar/panel ids for the button-color groups are the group ids
-	// themselves (see buttonMeshes.ts), so opening one of those panels is
-	// enough to tell the viewer what to zoom to.
-	const focusGroup = $derived(
-		BUTTON_COLOR_GROUP_IDS.includes(activePanel as ButtonColorGroup)
-			? (activePanel as ButtonColorGroup)
-			: null
-	);
 </script>
 
 <div class="app-shell">
@@ -49,7 +39,7 @@
 			{/if}
 
 			<div class="stage-area">
-				<Stage {focusGroup} />
+				<Stage focusPanel={activePanel} />
 			</div>
 		</main>
 	</div>

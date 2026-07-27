@@ -31,14 +31,15 @@
 		 */
 		panLimitY?: number;
 	/**
-		 * Ask the view to glide to a height on the garment - `zoom: 'in'` for a
-		 * detail too small to find by hand, `zoom: 'out'` to return to the
-		 * framing the model loaded at (see ProductViewer). A NEW object
-		 * triggers the move, so re-opening the same drawer re-focuses even
-		 * though nothing about the request changed; undefined leaves the view
-		 * exactly where the user left it.
+		 * Ask the view to glide to a height on the garment and to a viewing
+		 * distance (see ProductViewer, which measures both from the part being
+		 * framed). The distance is clamped to the same limits dragging obeys,
+		 * so a request to sit closer than the controls allow simply zooms as
+		 * far as it can. A NEW object triggers the move, so re-opening the
+		 * same drawer re-focuses even though nothing about the request
+		 * changed; undefined leaves the view exactly where the user left it.
 		 */
-		focus?: { y: number; zoom: 'in' | 'out' };
+		focus?: { y: number; distance: number };
 		/** Object to spin toward targetRotationY (e.g. the model, for a "show the back" flip). */
 		spinTarget?: THREE.Object3D;
 		targetRotationY?: number;
@@ -77,14 +78,10 @@
 		return instance;
 	});
 
-	// The zoom limits. Shared with the focus glide below, which zooms to one
-	// or the other - if the two drifted apart, OrbitControls.update() would
-	// quietly haul the camera back and the focus would never settle.
+	// The zoom limits. Shared with the focus glide below, which clamps to
+	// them - if the two drifted apart, OrbitControls.update() would quietly
+	// haul the camera back and the focus would never settle.
 	const nearDistance = $derived(minDistance * 0.6);
-	// Also the distance the model is first framed at: ProductViewer passes
-	// maxDistance as twice its computed framing distance. That's what makes
-	// `zoom: 'out'` a true return to the opening view rather than just "some
-	// way back".
 	const farDistance = $derived(maxDistance * 0.5);
 
 	$effect(() => {
@@ -160,7 +157,7 @@
 		// Same clamp the manual pan uses, so focusing can't put the view
 		// somewhere dragging could never reach - and then leave it stuck.
 		focusY = THREE.MathUtils.clamp(focus.y, -panLimitY, panLimitY);
-		focusDistance = focus.zoom === 'in' ? nearDistance : farDistance;
+		focusDistance = THREE.MathUtils.clamp(focus.distance, nearDistance, farDistance);
 		focusing = true;
 	});
 

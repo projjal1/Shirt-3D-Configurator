@@ -39,22 +39,22 @@
 	import { normalizeModelScale, computeCameraDistance } from '$lib/three/modelNormalize';
 	import { createFabricTextureManager, applyFabricToMeshes } from '$lib/three/fabricMaterial';
 	import { applyButtonColorsToMeshes } from '$lib/three/buttonColorMaterial';
-	import { BUTTON_COLOR_GROUPS, type ButtonColorGroup } from '$lib/three/buttonMeshes';
+	import type { ButtonColorGroup } from '$lib/three/buttonMeshes';
+	import { focusMeshesForPanel } from '$lib/three/focusTargets';
 	import { applyMeshVisibility } from '$lib/three/meshVisibility';
 
 	interface Props {
 		/** Spin the garment 180° to show its back - see CameraControls' spinTarget/targetRotationY. */
 		showBack?: boolean;
 		/**
-		 * Button/thread group whose drawer is open, if any. Buttons and
-		 * stitching are far too small to judge at the default framing, so
-		 * opening one of those drawers zooms the view to them - see the focus
-		 * $effect below.
+		 * Id of the open drawer. Drawers about a specific part of the garment
+		 * zoom the view to it, the rest zoom back out - see focusTargets.ts
+		 * and the focus $effect below.
 		 */
-		focusGroup?: ButtonColorGroup | null;
+		focusPanel?: string | null;
 	}
 
-	let { showBack = false, focusGroup = null }: Props = $props();
+	let { showBack = false, focusPanel = null }: Props = $props();
 
 	// The model is normalized to this size (in Threlte scene units)
 	// regardless of how it was scaled when exported from Blender - see
@@ -172,25 +172,26 @@
 	// object each time so re-opening the same drawer re-focuses, rather than
 	// leaving the user wherever they last dragged to - see CameraControls'
 	// `focus` prop.
-	let focusRequest = $state<{ y: number; zoom: 'in' | 'out' } | undefined>(undefined);
+	let focusRequest = $state<{ y: number; distance: number } | undefined>(undefined);
 
 	/**
-	 * Height of the highest currently-visible mesh among `names`. Highest
-	 * rather than an average of them all: a group's meshes run from the
-	 * collar down the placket, and framing their midpoint would sit the view
-	 * mid-chest, showing the detail no better than the default framing did.
-	 * The collar end is also where these details read most clearly.
+	 * Centre height and height of the highest currently-visible mesh among
+	 * `names`. Highest rather than the union of them all: a button group's
+	 * meshes run from the collar down the placket, and framing that whole span
+	 * shows the detail no better than the default view did. The collar end is
+	 * also where these details read most clearly.
 	 */
-	function focusHeightOf(names: string[]): number | undefined {
+	function measureFocusMesh(names: string[]): { y: number; height: number } | undefined {
 		if (!meshesByName) return undefined;
 		const box = new THREE.Box3();
 		const center = new THREE.Vector3();
-		let highest: number | undefined;
+		const size = new THREE.Vector3();
+		let found: { y: number; height: number } | undefined;
 		for (const name of names) {
 			const mesh = meshesByName.get(name);
 			// Hidden meshes still have geometry and would happily report a
-			// position - skip them, or the view focuses on a variant of the
-			// button that isn't the one being colored.
+			// position - skip them, or the view frames a variant that isn't
+			// the one currently on the garment.
 			if (!mesh || !mesh.visible) continue;
 			// setFromObject reads matrixWorld, which is only refreshed as part
 			// of a render. Refresh it here (ancestors included - the model root
@@ -200,27 +201,43 @@
 			box.setFromObject(mesh);
 			if (box.isEmpty()) continue;
 			const { y } = box.getCenter(center);
-			if (highest === undefined || y > highest) highest = y;
+			if (!found || y > found.y) found = { y, height: box.getSize(size).y };
 		}
-		return highest;
+		return found;
 	}
 
-	// Declared after the visibility $effect above so it reads mesh.visible
-	// only once that has settled for the current selections.
 	$effect(() => {
-		const group = focusGroup;
+		const panel = focusPanel;
+		// Re-frame when the selection changes too, not only when the drawer
+		// opens: picking a different collar changes what there is to look at,
+		// and "No Placket" means there's nothing to look at until a placket is
+		// chosen - without this the view stays zoomed out for the one that
+		// follows. Declared after the visibility $effect above so mesh.visible
+		// has already settled for these selections.
+		snapshotEffectiveSelections();
 		// scene is read to re-run once the model exists; without it this
 		// measures an empty map on the first pass and never tries again.
 		if (!scene) return;
-		if (!group) {
-			// Every other drawer is about the garment as a whole, so leaving
-			// the view buried in a close-up of a button would be actively
-			// unhelpful - go back to the framing the model loaded at.
-			focusRequest = { y: 0, zoom: 'out' };
+
+		const names = panel === null ? undefined : focusMeshesForPanel(panel);
+		const measured = names && measureFocusMesh(names);
+		if (!measured) {
+			// A drawer about the garment as a whole. Leaving the view buried
+			// in a close-up of a button would make it harder to judge than
+			// before the zoom existed, so go back to the opening framing.
+			focusRequest = { y: 0, distance: camDistance };
 			return;
 		}
-		const y = focusHeightOf(BUTTON_COLOR_GROUPS[group].meshes);
-		if (y !== undefined) focusRequest = { y, zoom: 'in' };
+
+		// Frame the part the same way the whole model is framed - filling
+		// HEIGHT_FILL_RATIO of the canvas - so a big part like the placket
+		// gets a modest zoom and a button gets as close as the controls
+		// allow. CameraControls clamps, so an impossibly close request is
+		// fine rather than something to guard against here.
+		focusRequest = {
+			y: measured.y,
+			distance: computeCameraDistance(measured.height, FOV, HEIGHT_FILL_RATIO)
+		};
 	});
 
 	onMount(() => {
