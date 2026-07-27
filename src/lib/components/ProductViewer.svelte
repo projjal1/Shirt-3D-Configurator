@@ -172,7 +172,7 @@
 	// object each time so re-opening the same drawer re-focuses, rather than
 	// leaving the user wherever they last dragged to - see CameraControls'
 	// `focus` prop.
-	let focusRequest = $state<{ y: number } | undefined>(undefined);
+	let focusRequest = $state<{ y: number; zoom: 'in' | 'out' } | undefined>(undefined);
 
 	/**
 	 * Height of the highest currently-visible mesh among `names`. Highest
@@ -211,9 +211,16 @@
 		const group = focusGroup;
 		// scene is read to re-run once the model exists; without it this
 		// measures an empty map on the first pass and never tries again.
-		if (!group || !scene) return;
+		if (!scene) return;
+		if (!group) {
+			// Every other drawer is about the garment as a whole, so leaving
+			// the view buried in a close-up of a button would be actively
+			// unhelpful - go back to the framing the model loaded at.
+			focusRequest = { y: 0, zoom: 'out' };
+			return;
+		}
 		const y = focusHeightOf(BUTTON_COLOR_GROUPS[group].meshes);
-		if (y !== undefined) focusRequest = { y };
+		if (y !== undefined) focusRequest = { y, zoom: 'in' };
 	});
 
 	onMount(() => {
