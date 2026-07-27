@@ -18,10 +18,10 @@
 		"description": "A soft grey that outlines the detail without drawing attention to it."
 	},
 	{
-		"id": "thread-color.navy",
-		"name": "Navy",
-		"color": "#1E2C4A",
-		"description": "Tonal navy - a deliberate but restrained accent on a light shirt."
+		"id": "thread-color.slate",
+		"name": "Slate",
+		"color": "#525A63",
+		"description": "Mid grey with a cool cast - visible on white, tonal on grey and blue."
 	},
 	{
 		"id": "thread-color.black",
@@ -30,9 +30,33 @@
 		"description": "Maximum definition. Best kept for formal shirts in white or deep tones."
 	},
 	{
+		"id": "thread-color.navy",
+		"name": "Navy",
+		"color": "#1E2C4A",
+		"description": "Tonal navy - a deliberate but restrained accent on a light shirt."
+	},
+	{
+		"id": "thread-color.sky",
+		"name": "Sky Blue",
+		"color": "#6E9CC4",
+		"description": "A light blue stitch that lifts white poplin without shouting."
+	},
+	{
 		"id": "thread-color.burgundy",
 		"name": "Burgundy",
 		"color": "#5C1A24",
 		"description": "A discreet flash of colour, traditional on the buttonhole of a tailored shirt."
+	},
+	{
+		"id": "thread-color.tan",
+		"name": "Tan",
+		"color": "#B07F4E",
+		"description": "Warm tan, a natural partner to horn buttons and heavier weaves."
+	},
+	{
+		"id": "thread-color.forest",
+		"name": "Forest Green",
+		"color": "#24422F",
+		"description": "Deep green for country shirtings - contrast that still stays understated."
 	}
 ]

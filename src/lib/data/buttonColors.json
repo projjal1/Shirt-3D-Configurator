@@ -18,21 +18,45 @@
 		"description": "A muted grey that recedes into the shirt - quiet and thoroughly business-like."
 	},
 	{
-		"id": "button-color.navy",
-		"name": "Navy",
-		"color": "#1E2C4A",
-		"description": "Deep navy for a considered contrast against white and pale shirtings."
-	},
-	{
 		"id": "button-color.charcoal",
 		"name": "Charcoal",
 		"color": "#33353A",
 		"description": "Near-black charcoal for a sharp, contemporary finish."
 	},
 	{
+		"id": "button-color.jet",
+		"name": "Jet Black",
+		"color": "#17181A",
+		"description": "Full black for maximum contrast on a white shirt - formal and deliberate."
+	},
+	{
+		"id": "button-color.navy",
+		"name": "Navy",
+		"color": "#1E2C4A",
+		"description": "Deep navy for a considered contrast against white and pale shirtings."
+	},
+	{
 		"id": "button-color.horn",
 		"name": "Dark Horn",
 		"color": "#4A3527",
 		"description": "Rich brown horn, the traditional choice for heavier and earth-toned fabrics."
+	},
+	{
+		"id": "button-color.tan",
+		"name": "Tan Horn",
+		"color": "#A9784E",
+		"description": "Lighter horn with a honeyed cast - warm against oxford and chambray."
+	},
+	{
+		"id": "button-color.burgundy",
+		"name": "Burgundy",
+		"color": "#5E1F2A",
+		"description": "Oxblood red, a bold accent that still reads as tailoring rather than novelty."
+	},
+	{
+		"id": "button-color.forest",
+		"name": "Forest Green",
+		"color": "#24422F",
+		"description": "Deep green for a distinctive finish on tattersall and country shirtings."
 	}
 ]
