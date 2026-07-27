@@ -4,6 +4,7 @@
 	import FabricDrawer from '$lib/components/FabricDrawer.svelte';
 	import CollarDrawer from '$lib/components/CollarDrawer.svelte';
 	import PlacketDrawer from '$lib/components/PlacketDrawer.svelte';
+	import ButtonColorDrawer from '$lib/components/ButtonColorDrawer.svelte';
 	import FitDrawer from '$lib/components/FitDrawer.svelte';
 	import SleeveDrawer from '$lib/components/SleeveDrawer.svelte';
 	import Stage from '$lib/components/Stage.svelte';
@@ -25,6 +26,8 @@
 				<CollarDrawer />
 			{:else if activePanel === 'placket'}
 				<PlacketDrawer />
+			{:else if activePanel === 'buttonColor'}
+				<ButtonColorDrawer />
 			{:else if activePanel === 'sleeve'}
 				<SleeveDrawer />
 			{:else if activePanel === 'fit'}

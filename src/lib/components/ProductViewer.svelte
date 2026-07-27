@@ -11,6 +11,8 @@
 	//                                 out how far back the camera should sit
 	//   $lib/three/fabricMaterial.ts  fabric texture loading/caching, and
 	//                                 applying one to every garment mesh
+	//   $lib/three/buttonColorMaterial.ts  applying a solid color to the
+	//                                 button/thread meshes
 	//   $lib/three/meshVisibility.ts  deciding which mesh per category is
 	//                                 shown, given the current (rule-adjusted)
 	//                                 selections
@@ -36,6 +38,7 @@
 	import { loadGarmentModel } from '$lib/three/modelLoader';
 	import { normalizeModelScale, computeCameraDistance } from '$lib/three/modelNormalize';
 	import { createFabricTextureManager, applyFabricToMeshes } from '$lib/three/fabricMaterial';
+	import { applyButtonColorToMeshes } from '$lib/three/buttonColorMaterial';
 	import { applyMeshVisibility } from '$lib/three/meshVisibility';
 
 	const meshVariants = meshVariantsData as MeshVariants;
@@ -71,11 +74,11 @@
 
 	// Every mesh in the model, keyed by name (e.g. "collar1"). Deliberately
 	// NOT $state: it's populated once (see onMount) and read imperatively
-	// from inside the two $effects below, which is why both effects also
-	// call their apply-function directly, once, right after this is first
-	// populated - an effect only re-runs when a reactive value it reads
-	// changes, and reassigning a plain variable from inside an unrelated
-	// async callback doesn't count as that.
+	// from inside the $effects below, which is why they also each call their
+	// apply-function directly, once, right after this is first populated -
+	// an effect only re-runs when a reactive value it reads changes, and
+	// reassigning a plain variable from inside an unrelated async callback
+	// doesn't count as that.
 	let meshesByName: Map<string, THREE.Mesh> | undefined;
 
 	const fabricTextures = createFabricTextureManager();
@@ -105,6 +108,16 @@
 		const fabricId = configSelections.fabric;
 		if (!meshesByName) return;
 		applyFabricToMeshes(meshesByName, fabricId, fabricTextures);
+	});
+
+	// Button/thread color: same independence rationale as fabric above - a
+	// material property on a fixed set of meshes (see
+	// buttonColorMaterial.ts), unrelated to mesh visibility or the fabric
+	// texture, so switching it never redundantly re-touches either.
+	$effect(() => {
+		const colorId = configSelections.buttonColor;
+		if (!meshesByName) return;
+		applyButtonColorToMeshes(meshesByName, colorId);
 	});
 
 	// Mesh visibility reacts to the RULE-ADJUSTED selections
@@ -144,6 +157,7 @@
 				// $state" comment above for why the two $effects above can't
 				// be relied on to do this on their own the first time.
 				applyFabricToMeshes(meshesByName, configSelections.fabric, fabricTextures);
+				applyButtonColorToMeshes(meshesByName, configSelections.buttonColor);
 				applyMeshVisibility(
 					meshesByName,
 					meshVariants,

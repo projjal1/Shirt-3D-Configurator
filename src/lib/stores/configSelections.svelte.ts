@@ -3,6 +3,7 @@ import collars from '$lib/data/collars.json';
 import fits from '$lib/data/fits.json';
 import sleeves from '$lib/data/sleeves.json';
 import plackets from '$lib/data/plackets.json';
+import buttonColors from '$lib/data/buttonColors.json';
 import { meshRules } from '$lib/data/meshRules';
 import { resolveMeshRules } from '$lib/rules/resolveMeshRules';
 import type { MeshVariantCategory } from '$lib/types/meshVariants';
@@ -26,7 +27,8 @@ export const configSelections = $state({
 	collar: collars[0]?.mesh ?? '',
 	fit: fits[0]?.mesh ?? '',
 	sleeve: sleeves[0]?.mesh ?? '',
-	placket: plackets[0]?.mesh ?? ''
+	placket: plackets[0]?.mesh ?? '',
+	buttonColor: buttonColors[0].id
 });
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,32 @@
+[
+	{
+		"id": "button-color.white",
+		"name": "Classic White",
+		"color": "#F5F5F0",
+		"description": "Crisp white buttons and thread for a clean, classic finish."
+	},
+	{
+		"id": "button-color.charcoal",
+		"name": "Charcoal",
+		"color": "#2B2B2E",
+		"description": "Deep charcoal for a sharp, contemporary look."
+	},
+	{
+		"id": "button-color.navy",
+		"name": "Navy",
+		"color": "#1B2A4A",
+		"description": "Rich navy for a subtle contrast against lighter fabrics."
+	},
+	{
+		"id": "button-color.ivory",
+		"name": "Ivory",
+		"color": "#EDE6D6",
+		"description": "Warm ivory for a soft, understated finish."
+	},
+	{
+		"id": "button-color.burgundy",
+		"name": "Burgundy",
+		"color": "#5C1A24",
+		"description": "Deep burgundy for a bold accent detail."
+	}
+]

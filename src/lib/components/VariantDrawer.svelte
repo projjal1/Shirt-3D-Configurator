@@ -21,7 +21,10 @@
 	export interface VariantOption {
 		id: string;
 		name: string;
-		file: string;
+		/** Image-swatch options only - see `imageUrl` below. */
+		file?: string;
+		/** Solid-color-swatch options only (e.g. buttonColors.json) - a CSS color string. */
+		color?: string;
 		description: string;
 		/** Fabric-only: short spec badges shown in the info card (e.g. "140G/SQM"). */
 		tags?: string[];
@@ -34,8 +37,15 @@
 		/** Small label above the swatch grid, e.g. "COLLAR STYLES". */
 		sectionLabel: string;
 		options: VariantOption[];
-		/** Resolves an option's `file` to a loadable image URL (each category has its own asset folder/glob). */
-		imageUrl: (file: string) => string;
+		/**
+		 * Resolves an option's `file` to a loadable image URL (each category has
+		 * its own asset folder/glob). Mutually exclusive with `swatchColor` -
+		 * provide exactly one, depending on whether options are pictured swatches
+		 * or solid colors.
+		 */
+		imageUrl?: (file: string) => string;
+		/** Renders a solid-color circle instead of an image swatch - a CSS color string (e.g. option.color). */
+		swatchColor?: (option: VariantOption) => string;
 		/** Extracts the comparable value from an option - `f => f.id` for fabric, `o => o.mesh` for mesh variants. */
 		getValue: (option: VariantOption) => string;
 		/** The currently-active value (compare against `getValue(option)`). Pass the store's `effectiveSelections` field, not the raw one, so a rule-forced value highlights correctly. */
@@ -54,6 +64,7 @@
 		sectionLabel,
 		options,
 		imageUrl,
+		swatchColor,
 		getValue,
 		selectedValue,
 		onSelect,
@@ -93,7 +104,12 @@
 						title={isDisabled ? 'Unavailable with your current selections' : undefined}
 						onclick={() => onSelect(value)}
 					>
-						<span class="swatch" style="background-image: url({imageUrl(option.file)});"></span>
+						<span
+							class="swatch"
+							style={swatchColor
+								? `background-color: ${swatchColor(option)};`
+								: `background-image: url(${imageUrl?.(option.file ?? '')});`}
+						></span>
 						<span class="swatch-label">{option.name}</span>
 					</button>
 				{/each}
