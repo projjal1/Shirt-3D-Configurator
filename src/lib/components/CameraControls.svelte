@@ -30,6 +30,14 @@
 		 * scrolled off-screen entirely.
 		 */
 		panLimitY?: number;
+		/**
+		 * Ask the view to glide to a height on the garment and zoom in - used
+		 * when a drawer opens for a detail too small to find by hand (see
+		 * ProductViewer). A NEW object triggers the move, so re-opening the
+		 * same drawer re-focuses even though the height is unchanged;
+		 * undefined leaves the view exactly where the user left it.
+		 */
+		focus?: { y: number };
 		/** Object to spin toward targetRotationY (e.g. the model, for a "show the back" flip). */
 		spinTarget?: THREE.Object3D;
 		targetRotationY?: number;
@@ -39,11 +47,15 @@
 		minDistance,
 		maxDistance,
 		panLimitY = 0.7,
+		focus,
 		spinTarget,
 		targetRotationY = 0
 	}: Props = $props();
 
 	const { camera, renderer } = useThrelte();
+
+	/** Fraction of the remaining distance a focus glide covers per frame. */
+	const FOCUS_EASE = 0.12;
 
 	const controls = $derived.by(() => {
 		if (!renderer) return undefined;
@@ -64,9 +76,14 @@
 		return instance;
 	});
 
+	// The closest the view may get. Shared with the focus glide below, which
+	// zooms right to it - if the two drifted apart, OrbitControls.update()
+	// would quietly haul the camera back and the focus would never settle.
+	const nearDistance = $derived(minDistance * 0.6);
+
 	$effect(() => {
 		if (!controls) return;
-		controls.minDistance = minDistance * 0.7;
+		controls.minDistance = nearDistance;
 		controls.maxDistance = maxDistance * 0.5;
 	});
 
@@ -81,6 +98,9 @@
 
 		const onPointerDown = (event: PointerEvent) => {
 			if (event.button === 0) dragging = true;
+			// The user taking hold of the garment outranks a focus still
+			// gliding, otherwise the two fight over the camera mid-drag.
+			focusing = false;
 		};
 
 		const onPointerMove = (event: PointerEvent) => {
@@ -122,7 +142,44 @@
 		};
 	});
 
+	// Focus: glide to a height on the garment and zoom in. Animated rather
+	// than snapped so the view stays legible - a cut straight to a zoomed-in
+	// button loses all sense of where on the shirt we ended up.
+	let focusing = $state(false);
+	let focusY = 0;
+
+	$effect(() => {
+		if (!focus || !controls) return;
+		// Same clamp the manual pan uses, so focusing can't put the view
+		// somewhere dragging could never reach - and then leave it stuck.
+		focusY = THREE.MathUtils.clamp(focus.y, -panLimitY, panLimitY);
+		focusing = true;
+	});
+
 	useTask(() => {
+		if (focusing && controls) {
+			const cam = camera.current as THREE.PerspectiveCamera;
+			// Move the camera and target together, exactly as the manual pan
+			// does, so the locked polar angle survives the glide.
+			const stepY = (focusY - controls.target.y) * FOCUS_EASE;
+			controls.target.y += stepY;
+			cam.position.y += stepY;
+
+			// Zoom to the closest the controls allow: whatever the focus is
+			// pointed at is small enough that a drawer had to help find it.
+			const offset = cam.position.clone().sub(controls.target);
+			const distance = offset.length();
+			const stepped = THREE.MathUtils.lerp(distance, nearDistance, FOCUS_EASE);
+			cam.position.copy(controls.target).add(offset.setLength(stepped));
+
+			if (
+				Math.abs(focusY - controls.target.y) < 0.001 &&
+				Math.abs(stepped - nearDistance) < 0.001
+			) {
+				focusing = false;
+			}
+		}
+
 		controls?.update();
 		if (spinTarget) {
 			spinTarget.rotation.y = THREE.MathUtils.lerp(spinTarget.rotation.y, targetRotationY, 0.12);

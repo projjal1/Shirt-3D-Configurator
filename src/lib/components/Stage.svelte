@@ -1,5 +1,13 @@
 <script lang="ts">
 	import ProductViewer from './ProductViewer.svelte';
+	import type { ButtonColorGroup } from '$lib/three/buttonMeshes';
+
+	interface Props {
+		/** Passed straight through to ProductViewer - see its focusGroup prop. */
+		focusGroup?: ButtonColorGroup | null;
+	}
+
+	let { focusGroup = null }: Props = $props();
 
 	let showBack = $state(false);
 </script>
@@ -7,7 +15,7 @@
 <section class="stage">
 	<div class="image-wrap">
 		<div class="product-shot">
-			<ProductViewer {showBack} />
+			<ProductViewer {showBack} {focusGroup} />
 		</div>
 	</div>
 

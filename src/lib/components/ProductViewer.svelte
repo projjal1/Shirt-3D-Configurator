@@ -39,15 +39,22 @@
 	import { normalizeModelScale, computeCameraDistance } from '$lib/three/modelNormalize';
 	import { createFabricTextureManager, applyFabricToMeshes } from '$lib/three/fabricMaterial';
 	import { applyButtonColorsToMeshes } from '$lib/three/buttonColorMaterial';
-	import type { ButtonColorGroup } from '$lib/three/buttonMeshes';
+	import { BUTTON_COLOR_GROUPS, type ButtonColorGroup } from '$lib/three/buttonMeshes';
 	import { applyMeshVisibility } from '$lib/three/meshVisibility';
 
 	interface Props {
 		/** Spin the garment 180° to show its back - see CameraControls' spinTarget/targetRotationY. */
 		showBack?: boolean;
+		/**
+		 * Button/thread group whose drawer is open, if any. Buttons and
+		 * stitching are far too small to judge at the default framing, so
+		 * opening one of those drawers zooms the view to them - see the focus
+		 * $effect below.
+		 */
+		focusGroup?: ButtonColorGroup | null;
 	}
 
-	let { showBack = false }: Props = $props();
+	let { showBack = false, focusGroup = null }: Props = $props();
 
 	// The model is normalized to this size (in Threlte scene units)
 	// regardless of how it was scaled when exported from Blender - see
@@ -161,6 +168,54 @@
 		);
 	});
 
+	// Where the camera should glide to, handed to CameraControls. A new
+	// object each time so re-opening the same drawer re-focuses, rather than
+	// leaving the user wherever they last dragged to - see CameraControls'
+	// `focus` prop.
+	let focusRequest = $state<{ y: number } | undefined>(undefined);
+
+	/**
+	 * Height of the highest currently-visible mesh among `names`. Highest
+	 * rather than an average of them all: a group's meshes run from the
+	 * collar down the placket, and framing their midpoint would sit the view
+	 * mid-chest, showing the detail no better than the default framing did.
+	 * The collar end is also where these details read most clearly.
+	 */
+	function focusHeightOf(names: string[]): number | undefined {
+		if (!meshesByName) return undefined;
+		const box = new THREE.Box3();
+		const center = new THREE.Vector3();
+		let highest: number | undefined;
+		for (const name of names) {
+			const mesh = meshesByName.get(name);
+			// Hidden meshes still have geometry and would happily report a
+			// position - skip them, or the view focuses on a variant of the
+			// button that isn't the one being colored.
+			if (!mesh || !mesh.visible) continue;
+			// setFromObject reads matrixWorld, which is only refreshed as part
+			// of a render. Refresh it here (ancestors included - the model root
+			// carries the normalizing scale) so a focus computed between
+			// frames doesn't measure the model at its raw export size.
+			mesh.updateWorldMatrix(true, true);
+			box.setFromObject(mesh);
+			if (box.isEmpty()) continue;
+			const { y } = box.getCenter(center);
+			if (highest === undefined || y > highest) highest = y;
+		}
+		return highest;
+	}
+
+	// Declared after the visibility $effect above so it reads mesh.visible
+	// only once that has settled for the current selections.
+	$effect(() => {
+		const group = focusGroup;
+		// scene is read to re-run once the model exists; without it this
+		// measures an empty map on the first pass and never tries again.
+		if (!group || !scene) return;
+		const y = focusHeightOf(BUTTON_COLOR_GROUPS[group].meshes);
+		if (y !== undefined) focusRequest = { y };
+	});
+
 	onMount(() => {
 		loadGarmentModel(modelUrl)
 			.then((loaded) => {
@@ -202,6 +257,7 @@
 			minDistance={camDistance * 0.5}
 			maxDistance={camDistance * 2}
 			panLimitY={modelHalfHeight}
+			focus={focusRequest}
 			spinTarget={scene}
 			targetRotationY={showBack ? Math.PI : 0}
 		/>
