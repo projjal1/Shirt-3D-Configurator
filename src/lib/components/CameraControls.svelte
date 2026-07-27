@@ -53,7 +53,7 @@
 		// unconstrained in both axes and would let the model be dragged
 		// off-screen sideways with nothing to bring it back.
 		instance.enablePan = false;
-		instance.enableRotate = true;
+		instance.enableRotate = false;
 		// Lock the polar angle to whatever the initial framing gives us, so
 		// drag orbits horizontally only. Zoom stays clamped by
 		// min/maxDistance below, both derived from the model's real size.
@@ -66,8 +66,8 @@
 
 	$effect(() => {
 		if (!controls) return;
-		controls.minDistance = minDistance;
-		controls.maxDistance = maxDistance;
+		controls.minDistance = minDistance * 0.7;
+		controls.maxDistance = maxDistance * 0.5;
 	});
 
 	// Vertical pan. Moving the camera and the orbit target by the same
