@@ -57,8 +57,8 @@
 		/**
 		 * Bump to send the view back to the opening framing. A counter rather
 		 * than a boolean because the interesting event is the request itself:
-		 * pressing zoom-out twice, or pressing it when no drawer is open, has
-		 * to work the same as the first time.
+		 * pressing zoom-out twice, or pressing it while the drawer it would
+		 * switch to is already open, has to work the same as the first time.
 		 */
 		resetNonce?: number;
 	}
@@ -221,8 +221,8 @@
 	}
 
 	// An explicit request to zoom out, independent of which drawer is open -
-	// the button stays useful once every drawer is closed, which is exactly
-	// the state pressing it leaves the app in.
+	// the button stays useful when the drawer it switches to is already the
+	// open one and the user has zoomed in by hand.
 	$effect(() => {
 		resetNonce;
 		if (!scene) return;

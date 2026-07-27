@@ -4,9 +4,10 @@
 		/** Passed straight through to ProductViewer - see its focusPanel prop. */
 		focusPanel?: string | null;
 		/**
-		 * Called when the user zooms out. Opening a drawer is what zoomed the
-		 * view in, so zooming back out closes it - leaving it open would put
-		 * the drawer and the view at odds about what's being looked at.
+		 * Called when the user zooms out. Opening a drawer for a specific part
+		 * is what zoomed the view in, so zooming back out returns the drawers
+		 * to the whole-garment one too - leaving a collar or button drawer
+		 * open would put it at odds with a view no longer showing that part.
 		 */
 		onZoomOut?: () => void;
 	}

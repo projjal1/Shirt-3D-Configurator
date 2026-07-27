@@ -1,7 +1,6 @@
 <script lang="ts">
 	interface Props {
-		/** Id of the open drawer, or null when they're all closed. */
-		active: string | null;
+		active: string;
 		onSelect: (id: string) => void;
 	}
 
