@@ -2,7 +2,7 @@
 // Fabric: loading swatch textures and applying one to every garment mesh.
 //
 // Fabric is a material/texture concern, completely independent of which
-// mesh variant (collar/fit/sleeve) is currently shown - see
+// mesh variant (collar/fit/sleeve/placket) is currently shown - see
 // meshVisibility.ts for that side. Keeping them in separate modules (and,
 // in ProductViewer.svelte, separate $effects) means switching a mesh
 // variant never has to re-touch textures, and vice versa.

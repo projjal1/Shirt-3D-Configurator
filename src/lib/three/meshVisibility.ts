@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Mesh visibility: category variants (collar/fit/sleeve) and
+// Mesh visibility: category variants (collar/fit/sleeve/placket) and
 // dependent meshes (no category/drawer of their own - see
 // $lib/data/dependentMeshes.ts).
 //

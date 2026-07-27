@@ -9,6 +9,7 @@
 	const items = [
 		{ id: 'fabric', label: 'Fabric' },
 		{ id: 'collar', label: 'Collar' },
+		{ id: 'placket', label: 'Placket' },
 		{ id: 'sleeve', label: 'Sleeve' },
 		{ id: 'fit', label: 'Fit' }
 	];
@@ -26,6 +27,12 @@
 					{:else if item.id === 'collar'}
 						<svg width="20" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 							<path d="M4 4l8 6 8-6M4 4v10a2 2 0 002 2h12a2 2 0 002-2V4" />
+						</svg>
+					{:else if item.id === 'placket'}
+						<svg width="14" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<path d="M9 2v20M15 2v20" />
+							<circle cx="12" cy="9" r="1.3" fill="currentColor" stroke="none" />
+							<circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none" />
 						</svg>
 					{:else if item.id === 'sleeve'}
 						<svg width="16" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

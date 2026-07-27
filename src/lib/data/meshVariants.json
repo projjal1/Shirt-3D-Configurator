@@ -1,5 +1,6 @@
 {
 	"collar": ["classic", "semispread"],
 	"fit": ["classiccut", "moderncut"],
-	"sleeve": ["fullsleeve", "halfsleeve"]
+	"sleeve": ["fullsleeve", "halfsleeve"],
+	"placket": ["normal_placket_buttonside"]
 }

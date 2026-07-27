@@ -69,7 +69,8 @@ export function resolveMeshRules(
 	const disabledOptions: Record<MeshVariantCategory, Set<string>> = {
 		collar: new Set(),
 		fit: new Set(),
-		sleeve: new Set()
+		sleeve: new Set(),
+		placket: new Set()
 	};
 	const extraHiddenMeshes = new Set<string>();
 	const extraVisibleMeshes = new Set<string>();
