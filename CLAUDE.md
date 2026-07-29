@@ -2,7 +2,9 @@
 
 A 3D shirt configurator: SvelteKit 2 / Svelte 5 (runes) + Three.js via Threlte. The user picks fabric, collar, placket, button/thread colours, sleeve and fit; the choices apply live to a single Draco-compressed `.glb` that already contains every mesh variant.
 
-`README.md` covers the tech stack, Draco decoder wiring and Azure SWA deployment. This file covers what isn't obvious from reading the code.
+`README.md` is current and is the reference for the tech stack, the per-category data model, the mesh-rules engine, Draco decoder wiring and Azure SWA deployment — including the step-by-step checklist for adding a fabric, a variant option or a whole new category. Read it before changing how selections drive the model. This file covers what neither the code nor the README tells you: the traps, and how to work in this repo.
+
+Both files were written against the code as of commit `d7da500`. A change that invalidates something stated here should update it in the same commit — the previous README drifted for several features and cost real time.
 
 ## Commands
 
@@ -23,6 +25,7 @@ Data files → reactive store → rules → three.js modules → components.
 - `src/lib/stores/configSelections.svelte.ts` — raw user picks, plus the rule-adjusted `effectiveSelections` layered on top. Raw picks are never overwritten, so a rule-forced value reverts on its own when the rule stops matching.
 - `src/lib/three/*.ts` — one module per "thing the model does in response to a selection". New behaviour of that kind belongs in a new module here, not inline in `ProductViewer.svelte`.
 - `src/lib/components/` — every drawer is a thin wrapper around `VariantDrawer.svelte`.
+- `blender-model/*.blend` — the source the `.glb` is exported from, tracked in the repo. Some problems are better fixed there than worked around in code; say so when that's the case.
 
 Each of these files has a header comment explaining its own reasoning. Read it before changing the file; several encode a bug that has already been fixed once.
 
@@ -49,6 +52,7 @@ Each of these files has a header comment explaining its own reasoning. Read it b
 - horizontal drag orbits; the polar angle is **locked** to the initial framing
 - vertical drag **pans** (camera and orbit target move together), clamped to the model's half-height
 - opening a drawer for a specific part glides the view to it; `focusTargets.ts` is the whole list of which drawers frame what
+- the focus re-runs on selection changes, not just on drawer changes — a part that isn't on the garment yet (the no-placket default) has nothing to measure, so the view is left alone until one is picked
 
 Zoom pulls toward the orbit target, which is why panning the target is what makes zooming into the collar work at all. Any new camera motion must move camera and target together, or the locked polar angle breaks.
 
@@ -63,3 +67,7 @@ This is a proof of concept — prefer shipping behaviour over exhaustive visual 
 ## Conventions
 
 Comments explain **why**, at length, in a header block per module — matching the existing density is expected here, not optional. Prefer deriving a value in one place over restating it; several past bugs were two lists drifting apart.
+
+Commit each change with a message that explains the reasoning, not just the diff. `git commit -m` with a PowerShell here-string breaks on quotes and apostrophes in the body — write the message to a scratchpad file and use `git commit -F` instead.
+
+Prefer `git add <path>` over `git add -A`: the working tree often carries unrelated edits (a `.blend` file, an in-progress tweak) that shouldn't ride along in your commit.
