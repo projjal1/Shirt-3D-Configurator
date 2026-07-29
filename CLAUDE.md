@@ -68,6 +68,6 @@ This is a proof of concept — prefer shipping behaviour over exhaustive visual 
 
 Comments explain **why**, at length, in a header block per module — matching the existing density is expected here, not optional. Prefer deriving a value in one place over restating it; several past bugs were two lists drifting apart.
 
-Commit each change with a message that explains the reasoning, not just the diff. `git commit -m` with a PowerShell here-string breaks on quotes and apostrophes in the body — write the message to a scratchpad file and use `git commit -F` instead.
+## Committing
 
-Prefer `git add <path>` over `git add -A`: the working tree often carries unrelated edits (a `.blend` file, an in-progress tweak) that shouldn't ride along in your commit.
+After finishing any meaningful change, run the **`commit-change` skill** — it's the repo's commit workflow (strip debug hooks, `npm run check`, sync the docs, stage explicit paths, `git commit -F` with a reasoning-first message). Invoke it rather than reaching for `git commit` directly; the pre-commit steps are the point, and each one is there because skipping it has already cost time.
