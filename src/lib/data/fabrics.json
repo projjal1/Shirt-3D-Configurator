@@ -68,5 +68,12 @@
 		"file": "navy-awning-stripe.jpg",
 		"description": "Bold navy and white awning stripe.",
 		"tags": ["170G/SQM", "HEAVYWEIGHT"]
+	},
+	{
+		"id": "raspberry-deckchair-stripe",
+		"name": "Raspberry Deckchair Stripe",
+		"file": "raspberry-deckchair-stripe.jpg",
+		"description": "Wide raspberry and butter-yellow stripe banded in green.",
+		"tags": ["170G/SQM", "CASUAL"]
 	}
 ]

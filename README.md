@@ -86,7 +86,7 @@ Any new camera motion must move the camera and the orbit target together, or the
 
 ### Adding a new fabric or mesh variant
 
-1. Drop the swatch thumbnail in `src/lib/assets/images/<category>/` (images are pre-normalized to a common square resolution so tiling stays consistent — match that when adding new ones).
+1. Drop the swatch thumbnail in `src/lib/assets/images/<category>/`. Fabric swatches are **1024×1024 JPEG**, centre-cropped from the source rather than squashed to square — the texture tiles across the garment, so a distorted swatch shows up as a distorted weave. A non-square or non-JPEG source needs converting first: `fabricImages.ts` globs `*.jpg` only, and a `.png` entry silently resolves to an empty URL rather than erroring.
 2. Add an entry to the relevant `*.json` options file with a unique `id`, listing in `mesh` the exact node names from the `.glb` (case-sensitive; check with a glTF inspector or the Blender outliner if unsure — Blender's exporter strips periods from names, so `classic.001` in Blender becomes `classic001` in the exported file).
 3. If it's a brand-new category:
    - add it to the `MeshVariantCategory` union in [meshVariants.ts](src/lib/types/meshVariants.ts) — the compiler then tells you everywhere else it's needed;
