@@ -58,5 +58,11 @@
 		"name": "Espresso",
 		"color": "#35251B",
 		"description": "Almost-black brown - maximum ground for pale stitching, without going flat black."
+	},
+	{
+		"id": "button-color.black",
+		"name": "Black Horn",
+		"color": "#000000",
+		"description": "Almost-black brown - maximum ground for pale stitching, without going flat black."
 	}
 ]
